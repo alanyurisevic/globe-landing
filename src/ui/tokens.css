@@ -1,0 +1,29 @@
+/* Single source for design tokens (DESIGN-MAP.md). The engine reads the
+   colour tokens from computed styles, so CSS and WebGL never drift. */
+:root {
+  --gj-space: #05060D;
+  --gj-scrim-desktop: rgba(5, 6, 13, 0.72);
+  --gj-scrim-mobile: rgba(5, 6, 13, 0.82);
+  --gj-text: #FFFFFF;
+  --gj-text-muted: #C9CCD6;
+  --gj-purple: #7C3AED;
+  --gj-purple-light: #A78BFA;
+  --gj-yellow: #FACC15;
+  --gj-ink: #0A0A12;
+  --gj-error: #FCA5A5;
+  --gj-card-fill: rgba(255, 255, 255, 0.06);
+  --gj-card-border: rgba(255, 255, 255, 0.12);
+  --gj-atmosphere: #7DB7FF;
+  --gj-city-light: #FFD9A0;
+  --gj-sun: #FFF6D6;
+  --gj-star: #E8ECFF;
+  --gj-arc-start: #7C3AED;
+  --gj-arc-end: #FACC15;
+  --gj-pin: #A78BFA;
+
+  --gj-font-display: "Space Grotesk", system-ui, sans-serif;
+  --gj-font-body: "Inter", system-ui, sans-serif;
+  --gj-col: 520px;
+  --gj-gutter: 24px;
+}
+@media (min-width: 992px) { :root { --gj-gutter: 64px; } }

@@ -1,0 +1,21 @@
+{
+  "name": "globe-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build && bun scripts/size-report.ts",
+    "preview": "vite preview --host",
+    "test": "bun test",
+    "textures": "bun scripts/fetch-textures.ts"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "gsap": "3.15.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}
