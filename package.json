@@ -7,7 +7,8 @@
     "build": "vite build && bun scripts/size-report.ts",
     "preview": "vite preview --host",
     "test": "bun test",
-    "textures": "bun scripts/fetch-textures.ts"
+    "textures": "bun scripts/fetch-textures.ts",
+    "build:drupal": "vite build --config vite.drupal.config.js"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

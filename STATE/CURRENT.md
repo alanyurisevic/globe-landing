@@ -4,7 +4,7 @@
 
 ## Where we are
 
-Steps 0–7 done. The standalone journey is complete and hardened: no-WebGL / failed-texture / context-loss fallbacks (still images rendered from the engine), tier downgrade on a slow probe, phone-toolbar resize handling, reload mid-page, reduced motion. Checked by `scripts/check-resilience.ts` (8/8 pass) and `scripts/contrast-sample.ts` (150 text blocks, all pass). Next: Step 8, the Drupal module in aisandbox2.
+Steps 0–8 built. The Drupal module `globe_journey` is installed in aisandbox2 locally with a demo page at https://aisandbox2.ddev.site/globe-journey, built entirely from paragraphs. All Step 7 checks pass on both the standalone page and the Drupal page. **Checkpoint C:** nothing is committed or pushed in aisandbox2 yet; waiting on Alan to approve the commit, the push to Pantheon dev, and the DB + files push.
 
 ## Active plan
 
@@ -42,7 +42,13 @@ Steps 0–7 done. The standalone journey is complete and hardened: no-WebGL / fa
 - **Scroll hint** at the bottom (Alan): shows on load, hides while scrolling, returns after 2 s idle, never at the end. 2026-11-11
 - **Contrast is checked with reduced motion on**, so the region chapter is sampled at its first stop only; the other tour stops use the same cards and scrims. 2026-11-11
 
+- **Drupal structure is built by idempotent drush scripts** (`scripts/globe_journey/structure.php`, `demo.php`) in the annnimate style, with config exported, instead of a recipe (plan D-14 said recipe). Same result, matches how aisandbox2 already works. 2026-11-11
+- **In Drupal the theme's top bar and menu replace our nav** (D-14); our hide-on-scroll nav only exists on the standalone page. The site's external-link module adds a mail icon to "Email us". 2026-11-11
+- **Scroll position is restored from sessionStorage** on reload/back-forward when the browser leaves the page at the top. Defensive; tested in unit tests. 2026-11-11
+
 ## Measured so far
+
+- Step 8, Drupal page in headless Chrome (2026-11-11): 8/8 resilience checks pass; full scroll median 7.6 ms, p95 8.3 ms. Reordering chapters in the data reorders the journey (verified by swapping arcs and night, then restoring). Templates contain no literal copy.
 
 - Step 7, headless Chrome on Alan's PC (2026-11-11): full scroll at 1440×900 high tier, median 6.1 ms, p95 6.2 ms, 0 long tasks over 1,968 frames. 10 engine restarts: heap change −0.6 MB. Contrast: worst text block 1.27× its WCAG requirement (desktop), 1.34× (390×844).
 

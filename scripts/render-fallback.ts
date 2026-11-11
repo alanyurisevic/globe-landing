@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const OUT = join(import.meta.dir, "..", "public");
+const OUT = join(import.meta.dir, "..", "src", "ui", "assets");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function render(name: string, width: number, height: number, scale: number, mobile: boolean) {

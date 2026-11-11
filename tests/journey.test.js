@@ -303,3 +303,14 @@ describe("scroll hint", () => {
     expect(hintVisible({ idleMs: 9999, scrollY: 4800, maxScroll: 5000 })).toBe(false);
   });
 });
+
+import { scrollToRestore } from "../src/engine/lifecycle.js";
+describe("scroll restore", () => {
+  test("restores only on reload/back-forward, only if the browser left us at the top", () => {
+    expect(scrollToRestore({ navType: "reload", currentY: 0, savedY: 6300 })).toBe(6300);
+    expect(scrollToRestore({ navType: "back_forward", currentY: 0, savedY: 1200 })).toBe(1200);
+    expect(scrollToRestore({ navType: "navigate", currentY: 0, savedY: 6300 })).toBeNull();
+    expect(scrollToRestore({ navType: "reload", currentY: 6300, savedY: 6300 })).toBeNull();
+    expect(scrollToRestore({ navType: "reload", currentY: 0, savedY: NaN })).toBeNull();
+  });
+});

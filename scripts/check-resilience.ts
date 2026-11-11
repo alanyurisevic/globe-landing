@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const BASE = "http://localhost:5173/";
+const BASE = process.env.GJ_URL ?? "http://localhost:5173/";
 const outDir = process.argv[2] ?? join(tmpdir(), "gj-resilience");
 mkdirSync(outDir, { recursive: true });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -20,7 +20,7 @@ const report = (name: string, ok: boolean, evidence: unknown) => {
 async function browser(extraArgs: string[] = []) {
   const port = 9400 + Math.floor(Math.random() * 400);
   const profile = mkdtempSync(join(tmpdir(), "gj-res-"));
-  const proc = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--hide-scrollbars", ...extraArgs, "about:blank"], { stdio: "ignore" });
+  const proc = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--hide-scrollbars", "--ignore-certificate-errors", ...extraArgs, "about:blank"], { stdio: "ignore" });
   let url = "";
   for (let i = 0; i < 40 && !url; i++) { try { const l = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); url = l.find((t: any) => t.type === "page")?.webSocketDebuggerUrl ?? ""; } catch {} if (!url) await sleep(250); }
   const ws = new WebSocket(url);
@@ -58,7 +58,7 @@ const scrollToSel = (sel: string) => `(() => { const el = document.querySelector
   await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   await b.send("Page.navigate", { url: BASE });
   await sleep(3500);
-  await b.evaluate(scrollToSel("#h-impact"));
+  await b.evaluate(scrollToSel("[data-gj-preset=night]"));
   await sleep(1500);
   const r = await b.evaluate(`({ stats: [...document.querySelectorAll('[data-gj-stat-number] [aria-hidden]')].map(e => e.textContent.trim()), srText: [...document.querySelectorAll('[data-gj-stat-number] .gj-sr-only')].map(e => e.textContent.trim()), cardTransform: getComputedStyle(document.querySelector('.gj-card')).transform, chapter: __gj.stats().chapter })`);
   await b.shot("2-reduced-motion");
@@ -70,7 +70,7 @@ const scrollToSel = (sel: string) => `(() => { const el = document.querySelector
 {
   const b = await browser();
   await b.size(1440, 900);
-  await b.send("Page.navigate", { url: BASE + "?debug" });
+  await b.send("Page.navigate", { url: BASE + (BASE.includes("?") ? "&" : "?") + "debug" });
   await sleep(4000);
 
   // 3. Context loss and restore.
@@ -84,7 +84,7 @@ const scrollToSel = (sel: string) => `(() => { const el = document.querySelector
   report("context loss shows the still; restore rebuilds the scene", lost.lostClass && lost.fallback === "block" && !restored.lostClass && restored.frames > 10 && restored.debugPanels === 1, { lost, restored });
 
   // 4. Reload mid-page lands on the right scene.
-  await b.evaluate(scrollToSel("#h-impact"));
+  await b.evaluate(scrollToSel("[data-gj-preset=night]"));
   await sleep(1500);
   await b.send("Page.reload", {});
   await sleep(4500);

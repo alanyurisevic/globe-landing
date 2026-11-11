@@ -1,0 +1,168 @@
+/* Globe Journey component styles: everything inside [data-gj-root], plus the
+   fixed canvas, fallback, scroll hint and debug panel. Shared by the
+   standalone page and the Drupal module. Page chrome lives in page.css. */
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+@import "./tokens.css";
+
+.gj-canvas {
+  position: fixed; inset: 0; width: 100vw; height: 100lvh; display: block;
+  z-index: 0; pointer-events: none; transition: opacity .2s;
+}
+
+/* Buttons */
+.gj-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px; border: 0;
+  font: 600 16px/1 var(--gj-font-body); text-decoration: none; cursor: pointer;
+  transition: background-color .2s, filter .2s;
+}
+.gj-btn--sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
+.gj-btn--primary, .gj-btn--primary:visited { background: var(--gj-purple); color: #fff; }
+.gj-btn--primary:hover { filter: brightness(1.12); color: #fff; }
+.gj-btn--secondary, .gj-btn--secondary:visited { background: var(--gj-yellow); color: var(--gj-ink); }
+.gj-btn--secondary:hover { filter: brightness(1.06); color: var(--gj-ink); }
+.gj-btn--ghost, .gj-btn--ghost:visited { background: transparent; color: var(--gj-text); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.gj-btn--ghost:hover { box-shadow: inset 0 0 0 1px #fff; color: var(--gj-text); }
+.gj-journey :focus-visible { outline: 2px solid var(--gj-yellow); outline-offset: 3px; }
+.gj-btn--secondary:focus-visible { outline: 2px solid #fff; box-shadow: 0 0 0 2px var(--gj-ink); }
+
+/* Chapters */
+.gj-journey {
+  position: relative; z-index: 1;
+  color: var(--gj-text); font: 400 16px/1.6 var(--gj-font-body); -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 992px) { .gj-journey { font-size: 18px; } }
+.gj-chapter {
+  position: relative; min-height: 160svh;
+  padding: 0 var(--gj-gutter);
+  display: flex; align-items: flex-start;
+}
+.gj-chapter__inner {
+  position: sticky; top: 0; min-height: 100svh; width: 100%;
+  display: flex; flex-direction: column; justify-content: center;
+  padding-block: 112px 64px;
+}
+.gj-copy { position: relative; max-width: var(--gj-col); }
+/* Scrim: a soft panel of darkness behind each text block. */
+.gj-copy::before {
+  content: ""; position: absolute; z-index: -1; inset: -56px -72px;
+  background: radial-gradient(closest-side, var(--gj-scrim-mobile), rgba(5,6,13,.55) 65%, transparent);
+  filter: blur(6px);
+}
+@media (min-width: 992px) {
+  .gj-copy::before { background: radial-gradient(closest-side, var(--gj-scrim-desktop), rgba(5,6,13,.4) 65%, transparent); }
+}
+.gj-eyebrow {
+  margin: 0 0 16px; color: var(--gj-yellow);
+  font: 600 12px/1.2 var(--gj-font-body); letter-spacing: .12em; text-transform: uppercase;
+}
+.gj-h1, .gj-h2 { margin: 0 0 20px; color: var(--gj-text); font-family: var(--gj-font-display); font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.gj-h1 { font-size: 40px; line-height: 1.05; }
+.gj-h2 { font-size: 32px; line-height: 1.1; }
+.gj-lede { margin: 0 0 32px; color: var(--gj-text-muted); max-width: 46ch; }
+.gj-lede p { margin: 0 0 1em; }
+.gj-lede p:last-child { margin-bottom: 0; }
+.gj-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (min-width: 992px) {
+  .gj-eyebrow { font-size: 13px; }
+  .gj-h1 { font-size: 72px; }
+  .gj-h2 { font-size: 48px; }
+}
+
+/* Hero: on phones the text sits at the bottom so the globe owns the top. */
+.gj-chapter--hero .gj-chapter__inner { justify-content: flex-end; padding-bottom: max(56px, env(safe-area-inset-bottom)); }
+@media (min-width: 992px) { .gj-chapter--hero .gj-chapter__inner { justify-content: center; } }
+
+/* Long chapters flow normally instead of pinning their content. */
+.gj-chapter--flow { min-height: 0; }
+.gj-chapter--flow .gj-chapter__inner { position: relative; min-height: 0; padding-block: 25svh; }
+
+.gj-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* City cards */
+.gj-cards { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 16px; max-width: var(--gj-col); }
+.gj-card {
+  position: relative; padding: 24px; border-radius: 16px;
+  background: rgba(5, 6, 13, 0.88); border: 1px solid var(--gj-card-border);
+  transition: border-color .3s;
+}
+[data-gj-tier="high"] .gj-card { background: var(--gj-card-fill); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.gj-card[data-gj-active] { border-color: var(--gj-yellow); }
+.gj-card__place { margin: 0 0 8px; color: var(--gj-yellow); font: 600 12px/1.2 var(--gj-font-body); letter-spacing: .12em; text-transform: uppercase; }
+.gj-card__title { margin: 0 0 8px; color: var(--gj-text); font: 600 20px/1.2 var(--gj-font-display); }
+.gj-card__text { margin: 0; color: var(--gj-text-muted); font-size: 15px; line-height: 1.5; }
+@media (min-width: 992px) {
+  .gj-cards { margin-top: 48px; }
+  .gj-card { margin-bottom: 18svh; }
+  .gj-card:last-child { margin-bottom: 0; }
+  .gj-card__title { font-size: 22px; }
+  .gj-card__text { font-size: 16px; }
+}
+/* Phones: space the city cards out so the globe and its pins show between them. */
+@media (max-width: 991px) {
+  .gj-chapter--flow .gj-chapter__inner { padding-top: 55svh; }
+  .gj-cards { gap: 0; }
+  .gj-card { margin-bottom: 48svh; }
+  .gj-card:last-child { margin-bottom: 0; }
+}
+
+/* Steps (body lists) */
+.gj-steps, .gj-lede ol { margin: 0; padding: 0 0 0 1.4em; color: var(--gj-text-muted); display: grid; gap: 10px; }
+.gj-steps strong, .gj-lede strong { color: var(--gj-text); font-weight: 600; }
+
+/* Stats */
+.gj-stats { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+.gj-stat { display: flex; flex-direction: column-reverse; gap: 6px; }
+.gj-stat dt { color: var(--gj-text-muted); font-size: 15px; line-height: 1.4; font-weight: 400; }
+.gj-stat dd { margin: 0; color: var(--gj-text); font: 500 44px/1 var(--gj-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+@media (min-width: 992px) { .gj-stat dd { font-size: 64px; } }
+
+/* Globe changes sides (data-gj-side = where the globe sits; text goes opposite). */
+@media (min-width: 992px) {
+  .gj-chapter[data-gj-side="left"] .gj-chapter__inner { align-items: flex-end; }
+  .gj-chapter[data-gj-side="center"] .gj-copy { max-width: 560px; }
+  .gj-chapter[data-gj-side="center"] .gj-cards { max-width: none; width: 100%; }
+  .gj-chapter[data-gj-side="center"] .gj-card { width: min(380px, 30vw); }
+  .gj-chapter[data-gj-side="center"] .gj-card:nth-child(even) { margin-left: auto; }
+}
+
+/* Scroll hint (ui/scroll-hint.js) */
+.gj-scroll-hint {
+  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 15;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity .5s ease, transform .5s ease;
+  color: var(--gj-text-muted); font: 600 11px/1 var(--gj-font-body); letter-spacing: .2em; text-transform: uppercase;
+}
+.gj-scroll-hint[data-visible] { opacity: 1; transform: translate(-50%, 0); }
+.gj-scroll-hint__mouse { width: 22px; height: 34px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 12px; position: relative; }
+.gj-scroll-hint__mouse::after {
+  content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px;
+  border-radius: 2px; background: var(--gj-yellow); animation: gj-wheel 1.8s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes gj-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+
+/* Fallbacks: no WebGL, Earth textures failed, or the context is lost. */
+.gj-fallback {
+  display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--gj-space) url("./assets/fallback-hero-desktop.webp") center / cover no-repeat;
+}
+@media (max-width: 991px) { .gj-fallback { background-image: url("./assets/fallback-hero-mobile.webp"); } }
+.no-webgl .gj-canvas { display: none; }
+.no-webgl .gj-fallback, .gj-context-lost .gj-fallback { display: block; }
+.gj-context-lost .gj-canvas { visibility: hidden; }
+
+.gj-debug {
+  position: fixed; right: 8px; bottom: 8px; z-index: 50; margin: 0;
+  padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.72); color: #9fffb0;
+  font: 11px/1.45 ui-monospace, monospace; white-space: pre; pointer-events: none; max-width: 92vw; overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gj-card { transition: none; }
+  .gj-scroll-hint { transition: opacity .2s; }
+  .gj-scroll-hint__mouse::after { animation: none; }
+}

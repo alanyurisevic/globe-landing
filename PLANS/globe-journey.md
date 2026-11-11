@@ -1,6 +1,6 @@
 # Plan: Globe Journey — 3D Earth landing page
 
-**Status:** Reviewed + red-teamed (v3). Ready for Step 0.
+**Status:** In progress: Steps 0–8 built; Checkpoint C (Drupal review + push to Pantheon dev) pending.
 **Created:** 2026-11-11
 **Author:** Alan + PlanForge (Aria)
 **Project:** `~/code/globe-landing` (standalone) → `~/aisandbox2` in WSL (Drupal module)
