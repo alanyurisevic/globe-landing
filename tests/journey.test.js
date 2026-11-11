@@ -293,3 +293,13 @@ describe("reveals", () => {
     expect(revealSide({ isCard: false, chapterSide: "left", desktop: false })).toBe(-1);
   });
 });
+
+import { hintVisible } from "../src/ui/scroll-hint.js";
+describe("scroll hint", () => {
+  test("shows at first, hides while scrolling, returns after 2 s idle, never near the end", () => {
+    expect(hintVisible({ idleMs: Infinity, scrollY: 0, maxScroll: 5000 })).toBe(true);
+    expect(hintVisible({ idleMs: 300, scrollY: 1200, maxScroll: 5000 })).toBe(false);
+    expect(hintVisible({ idleMs: 2100, scrollY: 1200, maxScroll: 5000 })).toBe(true);
+    expect(hintVisible({ idleMs: 9999, scrollY: 4800, maxScroll: 5000 })).toBe(false);
+  });
+});

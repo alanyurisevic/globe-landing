@@ -196,3 +196,20 @@ body {
 
 /* Slide-in offsets must never widen the page (clip, not hidden, so sticky still works). */
 html, body { overflow-x: clip; }
+
+/* Scroll hint (ui/scroll-hint.js) */
+.gj-scroll-hint {
+  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 15;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  transition: opacity .5s ease, transform .5s ease;
+  color: var(--gj-text-muted); font: 600 11px/1 var(--gj-font-body); letter-spacing: .2em; text-transform: uppercase;
+}
+.gj-scroll-hint[data-visible] { opacity: 1; transform: translate(-50%, 0); }
+.gj-scroll-hint__mouse { width: 22px; height: 34px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 12px; position: relative; }
+.gj-scroll-hint__mouse::after {
+  content: ""; position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px;
+  border-radius: 2px; background: var(--gj-yellow); animation: gj-wheel 1.8s cubic-bezier(.4,0,.2,1) infinite;
+}
+@keyframes gj-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gj-scroll-hint { transition: opacity .2s; } .gj-scroll-hint__mouse::after { animation: none; } }

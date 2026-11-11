@@ -5,9 +5,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createJourney } from "./engine/journey.js";
 import { setupNav, setupForm } from "./ui/page.js";
 import { setupReveals } from "./ui/reveal.js";
+import { setupScrollHint } from "./ui/scroll-hint.js";
 
 setupNav(document.querySelector(".gj-nav"));
 setupForm(document.querySelector(".gj-form"));
+setupScrollHint(document.querySelector(".gj-scroll-hint"));
 
 gsap.registerPlugin(ScrollTrigger);
 setupReveals(gsap, { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
