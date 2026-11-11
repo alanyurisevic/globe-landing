@@ -8,24 +8,27 @@
   <meta name="theme-color" content="#05060D">
 </head>
 <body>
+  <a class="gj-skip" href="#main">Skip to content</a>
   <canvas class="gj-canvas" aria-hidden="true"></canvas>
 
   <header class="gj-nav">
     <a class="gj-logo" href="#top">Meridian</a>
-    <ul class="gj-nav__links">
-      <li><a href="#where">Where we work</a></li>
-      <li><a href="#spread">How it spreads</a></li>
-      <li><a href="#impact">Impact</a></li>
-    </ul>
+    <nav aria-label="Main">
+      <ul class="gj-nav__links">
+        <li><a href="#where">Where we work</a></li>
+        <li><a href="#spread">How it spreads</a></li>
+        <li><a href="#impact">Impact</a></li>
+      </ul>
+    </nav>
     <a class="gj-btn gj-btn--primary gj-btn--sm" href="#contact">Start a project</a>
   </header>
 
-  <main id="top" class="gj-journey" data-gj-root data-gj-version="1" data-gj-seed="7" data-gj-moon="true">
-    <section class="gj-chapter gj-chapter--hero" data-gj-chapter data-gj-id="dawn" data-gj-preset="dawn">
+  <main id="main" class="gj-journey" data-gj-root data-gj-version="1" data-gj-seed="7" data-gj-moon="true">
+    <section id="top" class="gj-chapter gj-chapter--hero" data-gj-chapter data-gj-id="dawn" data-gj-preset="dawn" aria-labelledby="h-dawn">
       <div class="gj-chapter__inner">
         <div class="gj-copy">
           <p class="gj-eyebrow">Global outreach agency</p>
-          <h1 class="gj-h1">Every morning, somewhere, someone hears you.</h1>
+          <h1 class="gj-h1" id="h-dawn">Every morning, somewhere, someone hears you.</h1>
           <p class="gj-lede">We carry your story across borders, languages and time zones, so the right people hear it at the right hour of their day.</p>
           <div class="gj-actions">
             <a class="gj-btn gj-btn--secondary" href="#contact">Plan a campaign</a>
@@ -35,10 +38,118 @@
       </div>
     </section>
 
-    <section class="gj-placeholder" id="where" aria-label="Coming next">
-      <p>The rest of the journey arrives in Step 2.</p>
+    <section id="where" class="gj-chapter gj-chapter--flow" data-gj-chapter data-gj-id="where" data-gj-preset="region" aria-labelledby="h-where">
+      <div class="gj-chapter__inner">
+        <div class="gj-copy">
+          <p class="gj-eyebrow">Where we work</p>
+          <h2 class="gj-h2" id="h-where">Local teams on four continents.</h2>
+          <p class="gj-lede">Every campaign is run by people who live where it lands. They know the slang, the holidays and which radio show everyone's aunt listens to.</p>
+        </div>
+        <ul class="gj-cards" role="list">
+          <li class="gj-card" data-gj-city data-gj-city-id="london" data-gj-city-name="London" data-gj-lat="51.51" data-gj-lon="-0.13">
+            <p class="gj-card__place">London</p>
+            <h3 class="gj-card__title">A transit launch in nine languages</h3>
+            <p class="gj-card__text">Posters, podcasts and station staff briefed in every language spoken on the line.</p>
+          </li>
+          <li class="gj-card" data-gj-city data-gj-city-id="lagos" data-gj-city-name="Lagos" data-gj-lat="6.52" data-gj-lon="3.38">
+            <p class="gj-card__place">Lagos</p>
+            <h3 class="gj-card__title">A savings app, told through market traders</h3>
+            <p class="gj-card__text">Twelve traders, twelve short films, one very busy Saturday morning.</p>
+          </li>
+          <li class="gj-card" data-gj-city data-gj-city-id="nairobi" data-gj-city-name="Nairobi" data-gj-lat="-1.29" data-gj-lon="36.82">
+            <p class="gj-card__place">Nairobi</p>
+            <h3 class="gj-card__title">Clinic hours that people actually heard</h3>
+            <p class="gj-card__text">SMS, matatu radio and church notice boards, timed to the morning commute.</p>
+          </li>
+          <li class="gj-card" data-gj-city data-gj-city-id="dubai" data-gj-city-name="Dubai" data-gj-lat="25.2" data-gj-lon="55.27">
+            <p class="gj-card__place">Dubai</p>
+            <h3 class="gj-card__title">One festival, forty nationalities</h3>
+            <p class="gj-card__text">A single message, adapted for the twenty communities that make up the crowd.</p>
+          </li>
+          <li class="gj-card" data-gj-city data-gj-city-id="mumbai" data-gj-city-name="Mumbai" data-gj-lat="19.08" data-gj-lon="72.88">
+            <p class="gj-card__place">Mumbai</p>
+            <h3 class="gj-card__title">A library card drive on the local trains</h3>
+            <p class="gj-card__text">Sign-ups doubled in six weeks, mostly between Dadar and Andheri.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="spread" class="gj-chapter" data-gj-chapter data-gj-id="spread" data-gj-preset="arcs" data-gj-arc-origin="london" aria-labelledby="h-spread">
+      <div class="gj-chapter__inner">
+        <div class="gj-copy">
+          <p class="gj-eyebrow">How it spreads</p>
+          <h2 class="gj-h2" id="h-spread">One idea, told a hundred ways.</h2>
+          <p class="gj-lede">We start with one clear message, then hand it to the people who can say it best in each place. It travels further because it never sounds imported.</p>
+          <ol class="gj-steps">
+            <li><strong>Listen.</strong> Two weeks on the ground before we write a word.</li>
+            <li><strong>Adapt.</strong> Local writers rework the idea, not just the language.</li>
+            <li><strong>Launch together.</strong> Every city goes live the same morning.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="impact" class="gj-chapter" data-gj-chapter data-gj-id="impact" data-gj-preset="night" aria-labelledby="h-impact">
+      <div class="gj-chapter__inner">
+        <div class="gj-copy">
+          <p class="gj-eyebrow">Impact</p>
+          <h2 class="gj-h2" id="h-impact">While one city sleeps, another is listening.</h2>
+          <dl class="gj-stats">
+            <div class="gj-stat" data-gj-stat data-gj-value="38" data-gj-suffix="">
+              <dt>Countries reached last year</dt>
+              <dd data-gj-stat-number>38</dd>
+            </div>
+            <div class="gj-stat" data-gj-stat data-gj-value="64" data-gj-suffix="">
+              <dt>Languages we work in</dt>
+              <dd data-gj-stat-number>64</dd>
+            </div>
+            <div class="gj-stat" data-gj-stat data-gj-value="2.4" data-gj-suffix="M">
+              <dt>People who took action</dt>
+              <dd data-gj-stat-number>2.4M</dd>
+            </div>
+            <div class="gj-stat" data-gj-stat data-gj-value="24" data-gj-suffix="h">
+              <dt>Every campaign, around the clock</dt>
+              <dd data-gj-stat-number>24h</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="gj-chapter gj-chapter--flow" data-gj-chapter data-gj-id="contact" data-gj-preset="moon" aria-labelledby="h-contact">
+      <div class="gj-chapter__inner">
+        <div class="gj-copy">
+          <p class="gj-eyebrow">Start a project</p>
+          <h2 class="gj-h2" id="h-contact">Your story, further.</h2>
+          <p class="gj-lede">Tell us who you need to reach and where. We'll come back within two working days with a first plan.</p>
+          <form class="gj-form" novalidate data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+            <div class="gj-field">
+              <label for="f-name">Your name</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+              <p class="gj-field__error" id="f-name-err" hidden>Please tell us your name.</p>
+            </div>
+            <div class="gj-field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-err" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+              <p class="gj-field__error" id="f-email-err" hidden>Please enter an email address we can reply to.</p>
+            </div>
+            <div class="gj-field">
+              <label for="f-where">Where do you want to be heard?</label>
+              <textarea id="f-where" name="where" rows="3"></textarea>
+            </div>
+            <button class="gj-btn gj-btn--secondary" type="submit">Send</button>
+            <p class="gj-form__note" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
+
+  <footer class="gj-footer">
+    <p class="gj-footer__brand">Meridian Outreach <span>· a placeholder agency for a 3D design study</span></p>
+    <p class="gj-footer__credit">Earth and Moon imagery: NASA Visible Earth, NASA Black Marble, NASA SVS.</p>
+  </footer>
 
   <script type="module" src="/src/main.js"></script>
 </body>

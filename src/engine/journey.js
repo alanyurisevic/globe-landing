@@ -1,0 +1,254 @@
+// Globe Journey engine. One instance per [data-gj-root] (plan D-20): one
+// fixed canvas, one camera, one scroll-scrubbed progress value that samples
+// the keyframes built from the chapters in DOM order.
+import * as THREE from "three";
+import { pickTier, shouldDrop, renderDpr } from "./tiers.js";
+import { createDebug } from "./debug.js";
+import { rotationToFace, sunSeenAngle, haloVisibility } from "./math.js";
+import { layoutFor, sceneStateFor } from "./presets.js";
+import { readContract, validateContract } from "./contract.js";
+import { spansFromHeights, buildKeyframes, sampleKeyframes, chapterAt, power2InOut } from "./keyframes.js";
+import { createEarth } from "../scene/earth.js";
+import { createAtmosphere } from "../scene/atmosphere.js";
+import { createClouds } from "../scene/clouds.js";
+import { createStars, createParallax } from "../scene/stars.js";
+import { createSun } from "../scene/sun.js";
+import { createPins } from "../scene/pins.js";
+import { createArcs } from "../scene/arcs.js";
+import { createMoon } from "../scene/moon.js";
+import { setupCounters } from "../ui/counters.js";
+
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (name) => cs.getPropertyValue(`--gj-${name}`).trim();
+  return {
+    atmosphere: v("atmosphere"), cityLight: v("city-light"), sun: v("sun"), star: v("star"),
+    yellow: v("yellow"), space: v("space"), pin: v("pin"), arcStart: v("arc-start"), arcEnd: v("arc-end"),
+  };
+}
+
+export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase = "/textures/", params = new URLSearchParams(location.search) }) {
+  const debug = createDebug(params.has("debug"));
+  const reducedMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  const contract = validateContract(readContract(root));
+  contract.warnings.forEach((w) => debug.warn(w));
+
+  const tier = pickTier({ width: innerWidth, cores: navigator.hardwareConcurrency, override: params.get("tier") });
+  document.documentElement.dataset.gjTier = tier.name;
+  const colors = readColors();
+  const cleanups = [];
+  const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
+
+  // --- Renderer and scene -------------------------------------------------
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setClearColor(colors.space, 1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 400);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.04));
+
+  const globe = new THREE.Group();
+  scene.add(globe);
+
+  const manager = new THREE.LoadingManager();
+  const loader = new THREE.TextureLoader(manager);
+  const textures = [];
+  const tex = (file, srgb) => {
+    const t = loader.load(`${textureBase}${file}`, undefined, undefined, () => debug.warn(`texture failed: ${file}`));
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    textures.push(t);
+    return t;
+  };
+  const earth = createEarth({
+    textures: { day: tex(`earth-day-${tier.textures}.webp`, true), night: tex(`earth-night-${tier.textures}.webp`), water: tex(`earth-water-${tier.textures}.webp`) },
+    colors, segments: tier.name === "high" ? 160 : 96,
+  });
+  globe.add(earth.mesh);
+  const atmosphere = createAtmosphere({ colors });
+  scene.add(atmosphere.mesh);
+  const clouds = tier.clouds ? createClouds({ renderer }) : null;
+  if (clouds) globe.add(clouds.mesh);
+  const stars = createStars({ count: tier.stars, seed: contract.seed, color: colors.star });
+  scene.add(stars.group);
+  const parallax = createParallax();
+  const sun = createSun({ colors });
+  scene.add(sun.group, sun.light);
+
+  const regionCities = contract.chapters.filter((c) => c.preset === "region").flatMap((c) => c.cities);
+  const pins = regionCities.length ? createPins({ cities: regionCities, colors }) : null;
+  if (pins) globe.add(pins.group);
+  const arcsChapter = contract.chapters.find((c) => c.preset === "arcs" && c.origin);
+  const arcs = arcsChapter ? createArcs({ origin: arcsChapter.origin, destinations: contract.cities, colors }) : null;
+  if (arcs) globe.add(arcs.group);
+  const moon = contract.moon && contract.chapters.some((c) => c.preset === "moon") ? createMoon({ texture: tex("moon.webp", true) }) : null;
+  if (moon) scene.add(moon.mesh);
+
+  const stats = contract.chapters.flatMap((c) => c.stats);
+  const counters = setupCounters(stats, gsap, { reducedMotion: reducedMQ.matches });
+
+  const fade = { value: 0, target: 0 };
+  manager.onLoad = () => { fade.target = 1; debug.set({ textures: "loaded" }); };
+
+  // --- Keyframes ----------------------------------------------------------
+  let layout = layoutFor(innerWidth, innerHeight);
+  let spans = [];
+  let frames = [];
+  let holds = [];
+  function rebuild() {
+    layout = layoutFor(innerWidth, innerHeight);
+    spans = spansFromHeights(contract.chapters.map((c) => c.el.offsetHeight));
+    const states = contract.chapters.map((c) => sceneStateFor(c.preset, c, layout, contract.cities));
+    ({ frames, holds } = buildKeyframes(states, spans));
+    debug.set({ layout, chapters: contract.chapters.map((c) => c.preset).join(" → ") });
+  }
+  rebuild();
+
+  // --- Scroll -------------------------------------------------------------
+  const progress = { t: 0 };
+  const tween = gsap.to(progress, {
+    t: 1, ease: "none",
+    scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 1, onRefresh: rebuild },
+  });
+  const st = tween.scrollTrigger;
+  // A reload or back/forward mid-page lands on the right scene, no fly-in.
+  const snapToScroll = () => { ScrollTrigger.refresh(); progress.t = st.progress; st.getTween?.()?.progress(1); };
+  if (document.fonts?.ready) document.fonts.ready.then(snapToScroll); else snapToScroll();
+  on(window, "pageshow", (e) => { if (e.persisted) snapToScroll(); });
+
+  let resizeTimer;
+  on(window, "resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { resize(); ScrollTrigger.refresh(); }, 150); });
+  on(window, "pointermove", (e) => parallax.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
+  on(canvas, "webglcontextlost", (e) => { e.preventDefault(); debug.contextLost(); });
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    const dpr = renderDpr(tier, w, h, devicePixelRatio);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    stars.uniforms.uPixelRatio.value = dpr;
+    debug.set({ tier: tier.name, dpr: dpr.toFixed(2), viewport: `${w}×${h}` });
+  }
+  resize();
+
+  // --- Active chapter and city -------------------------------------------
+  let activeChapter = -1;
+  let activeCity = null;
+  function updateActive(t) {
+    const i = chapterAt(spans, t);
+    if (i !== activeChapter) {
+      activeChapter = i;
+      contract.chapters.forEach((c, k) => c.el.toggleAttribute("data-gj-active", k === i));
+      if (contract.chapters[i]?.stats.length) counters.play();
+      if (reducedMQ.matches) { canvas.style.opacity = "0"; requestAnimationFrame(() => (canvas.style.opacity = "")); }
+    }
+    activeCity = null;
+    if (pins && contract.chapters[i]?.preset === "region") {
+      let best = Infinity;
+      const mid = innerHeight / 2;
+      for (const c of regionCities) {
+        const r = c.el.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < best) { best = d; activeCity = c.id; }
+      }
+      regionCities.forEach((c) => c.el.toggleAttribute("data-gj-active", c.id === activeCity));
+    }
+  }
+
+  // --- Apply state --------------------------------------------------------
+  const sunDir = new THREE.Vector3();
+  function apply(s) {
+    const r = rotationToFace(s.lat, s.lon);
+    globe.rotation.set(r.x, r.y, 0);
+    sunDir.set(s.sunX, s.sunY, s.sunZ).normalize();
+    sun.setDirection(sunDir);
+    earth.uniforms.uSunDir.value.copy(sunDir);
+    atmosphere.uniforms.uSunDir.value.copy(sunDir);
+    if (clouds) clouds.uniforms.uSunDir.value.copy(sunDir);
+    earth.uniforms.uCityBoost.value = s.cityBoost;
+    camera.position.set(0, 0, s.distance);
+    camera.lookAt(0, 0, 0);
+    camera.fov = s.fov;
+    const w = innerWidth, h = innerHeight;
+    camera.setViewOffset(w, h, -s.frameX * w, -s.frameY * h, w, h);
+    camera.updateProjectionMatrix();
+  }
+
+  // --- Loop ---------------------------------------------------------------
+  const clock = new THREE.Clock();
+  const startedAt = performance.now();
+  let probed = false;
+  let visible = true;
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
+  io.observe(root);
+  cleanups.push(() => io.disconnect());
+
+  // force: render even when the tab is hidden (testing hook; see AGENTS.md).
+  const frame = (now, force = false) => {
+    if (!force && (!visible || document.hidden)) return;
+    const time = clock.getElapsedTime();
+    const still = reducedMQ.matches;
+    const t = progress.t;
+    updateActive(t);
+
+    // Reduced motion: no travel; show the active chapter's held scene.
+    const sampleAt = still ? holds[activeChapter]?.[0] ?? t : t;
+    const s = sampleKeyframes(frames, sampleAt, power2InOut);
+    if (s) {
+      apply(s);
+      pins?.update(still ? Math.min(1, s.pins) : s.pins, activeCity, time, still);
+      arcs?.update(s.arcs);
+      moon?.update(s.moon, time, still);
+      debug.set({ t: t.toFixed(3), chapter: contract.chapters[activeChapter]?.id, camera: s.distance.toFixed(2), lat: s.lat.toFixed(1), lon: s.lon.toFixed(1) });
+    }
+
+    fade.value += (fade.target - fade.value) * 0.05;
+    earth.uniforms.uOpacity.value = fade.value;
+    atmosphere.uniforms.uOpacity.value = fade.value;
+    // Halo fades out once the sun is well inside the Earth's disc (hidden behind it).
+    const haloFactor = s ? haloVisibility(sunSeenAngle([s.sunX, s.sunY, s.sunZ].map((c, _, a) => c / Math.hypot(...a)), s.distance) / Math.asin(1 / s.distance)) : 1;
+    sun.setOpacity(Math.max(0.15, fade.value), haloFactor);
+    if (clouds) { clouds.uniforms.uOpacity.value = fade.value; clouds.uniforms.uTime.value = still ? 0 : time; }
+    stars.uniforms.uTime.value = time;
+    stars.uniforms.uTwinkle.value = still ? 0 : 1;
+    parallax.step(stars.group, !still);
+    renderer.render(scene, camera);
+    debug.tick(now);
+
+    if (!probed && fade.target === 1 && now - startedAt > 2500) {
+      probed = true;
+      const { median } = debug.stats();
+      debug.set({ probe: `${median.toFixed(1)} ms` });
+      if (shouldDrop(tier, median)) debug.warn("probe: high tier too slow (tier switching lands in Step 7)");
+    }
+  };
+  renderer.setAnimationLoop(frame);
+
+  return {
+    renderer, scene, camera, globe, contract,
+    stats: debug.stats,
+    /** Testing hook: jump to journey progress t (0..1) and render `frames` frames, even in a hidden tab. */
+    renderAt(t, frames = 90) {
+      progress.t = t;
+      fade.value = fade.target;
+      for (let i = 0; i < frames; i++) frame(performance.now(), true);
+      return { chapter: contract.chapters[activeChapter]?.id, t };
+    },
+    tier: () => tier.name,
+    state: () => ({ t: progress.t, chapter: contract.chapters[activeChapter]?.id, holds, spans }),
+    destroy() {
+      renderer.setAnimationLoop(null);
+      st.kill();
+      tween.kill();
+      cleanups.forEach((f) => f());
+      pins?.dispose(); arcs?.dispose(); moon?.dispose(); clouds?.dispose();
+      textures.forEach((t) => t.dispose());
+      scene.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+      renderer.dispose();
+    },
+  };
+}

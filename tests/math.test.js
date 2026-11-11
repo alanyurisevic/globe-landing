@@ -106,3 +106,21 @@ test("frameStats median and p95", () => {
   expect(median).toBe(50);
   expect(p95).toBe(95);
 });
+
+import { renderDpr, TIERS } from "../src/engine/tiers.js";
+describe("renderDpr", () => {
+  test("never exceeds the tier's pixel budget or DPR cap", () => {
+    for (const [w, h, d] of [[2560, 1215, 1.5], [3840, 2160, 2], [1920, 1080, 1], [390, 844, 3]]) {
+      for (const tier of Object.values(TIERS)) {
+        const dpr = renderDpr(tier, w, h, d);
+        expect(dpr).toBeLessThanOrEqual(tier.dprCap);
+        expect(dpr).toBeLessThanOrEqual(d);
+        // The 0.5 DPR floor wins on very large screens.
+        expect(w * h * dpr * dpr).toBeLessThanOrEqual(Math.max(tier.maxPixels, w * h * 0.25) * 1.0001);
+      }
+    }
+  });
+  test("a 1920×1080 screen at 1× keeps full resolution on high", () => {
+    expect(renderDpr(TIERS.high, 1920, 1080, 1)).toBe(1);
+  });
+});

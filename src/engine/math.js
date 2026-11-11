@@ -58,6 +58,17 @@ export function sunSeenAngle(dir, distance, sunDistance = 60) {
   return Math.atan2(Math.hypot(x, y), distance - z);
 }
 
+/**
+ * Sun halo strength from where the sun appears relative to the Earth's limb
+ * (ratio = seen angle / limb angle): hidden well behind the disc → 0, on or
+ * outside the limb → 1. Sun in front of the camera (ratio irrelevant) is
+ * handled by depth: the halo sits behind the camera and isn't drawn.
+ */
+export function haloVisibility(ratio) {
+  const t = Math.min(1, Math.max(0, (ratio - 0.8) / 0.2));
+  return t * t * (3 - 2 * t);
+}
+
 /** Small seeded PRNG (mulberry32), so star fields repeat for screenshots. */
 export function seededRandom(seed) {
   let a = seed >>> 0;

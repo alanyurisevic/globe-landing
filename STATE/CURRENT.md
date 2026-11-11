@@ -4,39 +4,43 @@
 
 ## Where we are
 
-Steps 0 and 1 built: scaffold, NASA textures (WebP tiers, all within budget), and the dawn hero (Earth day/night shader with city lights and ocean glint, atmosphere rim with forward scatter, procedural clouds on the high tier, seeded starfield with twinkle and 1.5° cursor parallax, sun on the limb, hero HTML). Waiting on **Checkpoint A**: Alan reviews the hero on desktop and on the Fold 7 / iPhone 17.
+Steps 0–6 built: the full five-chapter journey (dawn hero → where we work with city pins and cards → arcs from London → night side with stats → Moon pull-back with the contact form), nav, footer and NASA credits. Waiting on **Checkpoint B**: Alan reviews the whole journey on desktop. Phone checks happen after the push to dev (Alan, 2026-11-11: no USB or LAN phone debugging).
 
 ## Active plan
 
-`PLANS/globe-journey.md`
+`PLANS/globe-journey.md` (v3.1)
 
 ## Recent decisions
 
 - No Figma for now; DESIGN-MAP.md is the design source (2026-11-11)
 - Placeholder brand "Meridian Outreach"; white text, purple + yellow accents (2026-11-11)
-- Test phones: Galaxy Z Fold 7 (Chrome, primary; folded and unfolded, remote-inspected over USB from chrome://inspect) and an iPhone 17 (Safari) at Checkpoints A and B (2026-11-11)
+- Checkpoint A approved on desktop; phones checked only once the site is on dev (2026-11-11)
 
 ## Flagged (went with the default; review in a batch)
 
-- **Clouds are procedural, not NASA.** The NASA Blue Marble cloud image is no longer hosted (old eoimages host is down, the new host has no cloud file). Default: shader-generated clouds, high tier only, subtle. Alternative: drop clouds entirely. 2026-11-11
-- **Water mask derived from the GEBCO bathymetry image** (land is pure white there), since the old land/water mask isn't hosted any more. Same visual result. 2026-11-11
-- **Night texture is Black Marble 2016 grayscale**, tinted warm white in the shader (`--gj-city-light`). 2026-11-11
-- **Added a third layout variant, `landscape`** (phones turned sideways): globe pushed to the right edge. The plan had only desktop/mobile. 2026-11-11
-- **Phone hero framing:** wider lens (45°) and Earth in the upper half with the text below, so the sunrise stays visible on a portrait phone. 2026-11-11
-- **Sun placement is computed from the camera distance** (`sunOnLimb`), so it always sits on the Earth's edge whatever the framing. 2026-11-11
+- **Clouds are procedural**, baked once into a texture at startup (NASA's cloud image is no longer hosted). High tier only. Alternative: no clouds. 2026-11-11
+- **Water mask derived from the GEBCO bathymetry image** (the old land/water mask isn't hosted any more). 2026-11-11
+- **Added a `landscape` layout variant** for phones turned sideways. 2026-11-11
+- **Phone hero framing:** 45° lens, Earth in the top half, text below. 2026-11-11
+- **Sun placement is computed from camera distance** (`sunOnLimb`), and its glow fades when the sun is behind the Earth (night chapter: rim of light, no visible sun). 2026-11-11
+- **Pixel budget per tier** (high 3.2M, low 1.6M drawing-buffer pixels) on top of the DPR cap, with a 0.5 DPR floor. 2026-11-11
+- **Contact form marked "ignore" for password managers** (`data-1p-ignore`, `data-lpignore`, `data-bwignore`, `data-form-type="other"`). It has no logins, and an injected extension frame blocked the Chrome test tools. Autofill of name/email still works. 2026-11-11
+- **Phones: city cards are spaced ~half a screen apart** so the globe and pins show between them. 2026-11-11
+- **Region chapter and contact chapter flow normally** (not pinned), because five cards / a form don't fit one screen. 2026-11-11
+- **Arcs stay drawn into the night chapter** (they read well over the city lights); pins dim to 35%. 2026-11-11
 
 ## Measured so far
 
-- Desktop (Alan's PC, Chrome, high tier, dpr 1): median frame 6–12 ms depending on what else the GPU was doing (monitor refresh caps it), p95 12–24 ms. Formal D4 trace is Step 7.
-- Build: 140 KB gz JS (budget 300 KB, GSAP not added yet). Textures: high tier ≈ 0.80 MB, low ≈ 0.27 MB.
-- Star parallax caps at exactly 1.500° (measured with the pointer at the corner).
+- Desktop (Alan's PC, Chrome, high tier): 6–12 ms median frames while the window was visible, earlier in the session. Formal D4 trace is Step 7.
+- Build: 194 KB gz JS including GSAP (budget 300 KB). Textures: high ≈ 0.80 MB, low ≈ 0.27 MB.
+- Tests: 51 pass (contract, keyframes, presets, staging, arcs, counters, tiers, textures, math).
 
 ## Known broken / incomplete
 
-- No scroll story yet (Step 2). Below the hero is a placeholder section.
-- Tier auto-drop only warns; switching lands in Step 7.
-- No-WebGL still image not rendered yet (Step 7).
+- Tier auto-drop only warns; switching lands in Step 7. Same for no-WebGL still image, context-loss rebuild, contrast sampling script, viewport matrix beyond 390×844 / 844×390 / desktop.
+- Preset numbers for region/arcs/night/moon are in `src/engine/presets.js` but not yet copied into the DESIGN-MAP preset table (D2 needs them).
+- The browser automation window was hidden for part of the session, so the later screenshots used `__gj.renderAt()` instead of live scrolling; a live scroll-through on a visible window is still owed.
 
 ## Next session: pick up here
 
-Get Alan's Checkpoint A verdict (desktop + phones). If approved, Step 2: scroll engine + DOM contract v1.
+Get Alan's Checkpoint B verdict on desktop. Then Step 7 (resilience, performance, fallbacks).

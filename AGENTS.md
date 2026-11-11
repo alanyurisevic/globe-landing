@@ -69,6 +69,8 @@ tests/        bun tests
 | Turning on Bootstrap smooth scroll | Leave `$enable-smooth-scroll: false`; it breaks ScrollTrigger |
 | Purple `#8B5CF6` or darker for text | Use `--gj-purple-light` |
 | Trusting a screenshot of an offscreen tab for motion | Tick GSAP by hand, then scrub |
+| Waiting on `requestAnimationFrame` in a hidden Chrome window (the automation window is often covered): it never fires and the call times out like a frozen page | Check `document.hidden`; use `__gj.renderAt(t)` to render frames by hand |
+| Removing `data-1p-ignore` / `data-lpignore` / `data-bwignore` from the contact form | A password-manager extension injects its own frame into the form and the Chrome tools can't screenshot or script the page |
 
 ## 9. State documents
 

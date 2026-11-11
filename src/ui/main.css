@@ -100,3 +100,82 @@ body {
   padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.72); color: #9fffb0;
   font: 11px/1.45 ui-monospace, monospace; white-space: pre; pointer-events: none; max-width: 92vw; overflow: hidden;
 }
+
+/* ---- Step 2–6 additions ---- */
+.gj-skip { position: absolute; left: 16px; top: -100px; z-index: 100; padding: 12px 16px; border-radius: 12px; background: var(--gj-yellow); color: var(--gj-ink); font-weight: 600; text-decoration: none; }
+.gj-skip:focus { top: 16px; }
+.gj-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Long chapters flow normally instead of pinning their content. */
+.gj-chapter--flow { min-height: 0; }
+.gj-chapter--flow .gj-chapter__inner { position: relative; min-height: 0; padding-block: 25svh; }
+
+/* City cards */
+.gj-cards { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 16px; max-width: var(--gj-col); }
+.gj-card {
+  position: relative; padding: 24px; border-radius: 16px;
+  background: rgba(5, 6, 13, 0.88); border: 1px solid var(--gj-card-border);
+  transition: border-color .3s, transform .3s;
+}
+[data-gj-tier="high"] .gj-card { background: var(--gj-card-fill); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.gj-card[data-gj-active] { border-color: var(--gj-yellow); }
+.gj-card__place { margin: 0 0 8px; color: var(--gj-yellow); font: 600 12px/1.2 var(--gj-font-body); letter-spacing: .12em; text-transform: uppercase; }
+.gj-card__title { margin: 0 0 8px; font: 600 20px/1.2 var(--gj-font-display); }
+.gj-card__text { margin: 0; color: var(--gj-text-muted); font-size: 15px; line-height: 1.5; }
+@media (min-width: 992px) {
+  .gj-cards { margin-top: 48px; }
+  .gj-card { margin-bottom: 18svh; }
+  .gj-card:last-child { margin-bottom: 0; }
+  .gj-card__title { font-size: 22px; }
+  .gj-card__text { font-size: 16px; }
+}
+
+/* Steps */
+.gj-steps { margin: 0; padding: 0 0 0 1.4em; color: var(--gj-text-muted); display: grid; gap: 10px; }
+.gj-steps strong { color: var(--gj-text); font-weight: 600; }
+
+/* Stats */
+.gj-stats { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+.gj-stat { display: flex; flex-direction: column-reverse; gap: 6px; }
+.gj-stat dt { color: var(--gj-text-muted); font-size: 15px; line-height: 1.4; }
+.gj-stat dd { margin: 0; font: 500 44px/1 var(--gj-font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+@media (min-width: 992px) { .gj-stat dd { font-size: 64px; } }
+
+/* Form */
+.gj-form { display: grid; gap: 18px; margin-top: 8px; max-width: 460px; }
+.gj-field { display: grid; gap: 8px; }
+.gj-field label { font-weight: 600; font-size: 15px; }
+.gj-field input, .gj-field textarea {
+  min-height: 48px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.22); background: rgba(5,6,13,.85); color: var(--gj-text);
+  font: inherit; font-size: 16px;
+}
+.gj-field input:focus-visible, .gj-field textarea:focus-visible { outline: 2px solid var(--gj-purple-light); outline-offset: 2px; }
+.gj-field[data-invalid] input { border-color: var(--gj-error); }
+.gj-field__error { margin: 0; color: var(--gj-error); font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.gj-field__error::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--gj-error); color: var(--gj-ink); font-weight: 700; font-size: 11px; }
+.gj-form .gj-btn { justify-self: start; }
+.gj-form__note { margin: 0; color: var(--gj-text-muted); min-height: 1.5em; }
+
+/* Footer */
+.gj-footer { position: relative; z-index: 1; padding: 48px var(--gj-gutter) max(48px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.08); background: rgba(5,6,13,.9); color: var(--gj-text-muted); font-size: 14px; }
+.gj-footer p { margin: 0 0 6px; }
+.gj-footer__brand { color: var(--gj-text); font-weight: 600; }
+.gj-footer__brand span { color: var(--gj-text-muted); font-weight: 400; }
+
+/* Nav gets a scrim once the page scrolls (set by ui/nav.js). */
+.gj-nav { transition: background-color .3s; }
+.gj-nav[data-scrolled] { background: rgba(5,6,13,.78); }
+[data-gj-tier="high"] .gj-nav[data-scrolled] { background: rgba(5,6,13,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+.gj-canvas { transition: opacity .2s; }
+@media (prefers-reduced-motion: reduce) { .gj-card, .gj-nav { transition: none; } }
+.gj-nav > nav { margin-left: auto; }
+.gj-field__error[hidden] { display: none; }
+/* Phones: space the city cards out so the globe and its pins show between them. */
+@media (max-width: 991px) {
+  .gj-chapter--flow .gj-chapter__inner { padding-top: 55svh; }
+  .gj-cards { gap: 0; }
+  .gj-card { margin-bottom: 48svh; }
+  .gj-card:last-child { margin-bottom: 0; }
+}

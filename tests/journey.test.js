@@ -1,0 +1,187 @@
+import { describe, expect, test } from "bun:test";
+import { validateContract } from "../src/engine/contract.js";
+import { spansFromHeights, buildKeyframes, sampleKeyframes, chapterAt, nearestLon, HOLD_START, HOLD_END } from "../src/engine/keyframes.js";
+import { sceneStateFor, centroid, PRESETS } from "../src/engine/presets.js";
+import { pinScale, backOut, arcDraw, waveOf } from "../src/scene/staging.js";
+import { arcPoints } from "../src/scene/arcs.js";
+import { formatStat, decimalsOf } from "../src/ui/counters.js";
+
+const city = (id, lat, lon) => ({ id, lat: String(lat), lon: String(lon) });
+const base = () => ({
+  version: "1", seed: "7", moon: "true",
+  chapters: [
+    { id: "dawn", preset: "dawn", cities: [], stats: [] },
+    { id: "where", preset: "region", cities: [city("london", 51.5, -0.1), city("lagos", 6.5, 3.4)], stats: [] },
+    { id: "spread", preset: "arcs", arcOrigin: "london", cities: [], stats: [] },
+    { id: "impact", preset: "night", cities: [], stats: [{ value: "38", suffix: "" }] },
+    { id: "contact", preset: "moon", cities: [], stats: [] },
+  ],
+});
+
+describe("contract v1", () => {
+  test("a valid page has no warnings", () => {
+    const c = validateContract(base());
+    expect(c.warnings).toEqual([]);
+    expect(c.chapters.map((x) => x.preset)).toEqual(["dawn", "region", "arcs", "night", "moon"]);
+    expect(c.chapters[2].origin.id).toBe("london");
+    expect(c.cities.length).toBe(2);
+  });
+  test("unknown or missing preset falls back to orbit with a warning", () => {
+    const d = base();
+    d.chapters[0].preset = "sunrise";
+    d.chapters[3].preset = undefined;
+    const c = validateContract(d);
+    expect(c.chapters[0].preset).toBe("orbit");
+    expect(c.chapters[3].preset).toBe("orbit");
+    expect(c.warnings.length).toBe(2);
+  });
+  test("bad cities are skipped; a region with none falls back to orbit", () => {
+    const d = base();
+    d.chapters[1].cities = [city("x", 120, 0), { id: "", lat: "1", lon: "1" }];
+    const c = validateContract(d);
+    expect(c.chapters[1].cities.length).toBe(0);
+    expect(c.chapters[1].preset).toBe("orbit");
+  });
+  test("duplicate ids are fixed or skipped, never thrown", () => {
+    const d = base();
+    d.chapters[1].id = "dawn";
+    d.chapters[1].cities.push(city("london", 1, 1));
+    const c = validateContract(d);
+    expect(new Set(c.chapters.map((x) => x.id)).size).toBe(5);
+    expect(c.cities.filter((x) => x.id === "london").length).toBe(1);
+  });
+  test("an arc origin that isn't a city skips arcs with a warning", () => {
+    const d = base();
+    d.chapters[2].arcOrigin = "paris";
+    const c = validateContract(d);
+    expect(c.chapters[2].origin).toBeNull();
+    expect(c.warnings.some((w) => w.includes("paris"))).toBe(true);
+  });
+  test("wrong version and bad seed warn but still read", () => {
+    const d = base();
+    d.version = "2";
+    d.seed = "abc";
+    const c = validateContract(d);
+    expect(c.seed).toBe(7);
+    expect(c.warnings.length).toBe(2);
+  });
+  test("moon can be switched off", () => {
+    const d = base();
+    d.moon = "false";
+    expect(validateContract(d).moon).toBe(false);
+  });
+});
+
+describe("keyframes", () => {
+  test("spans cover 0..1 in proportion to height", () => {
+    const s = spansFromHeights([100, 300, 100]);
+    expect(s[0]).toEqual([0, 0.2]);
+    expect(s[1][1]).toBeCloseTo(0.8, 9);
+    expect(s[2][1]).toBe(1);
+  });
+  test("each chapter holds its state between 35% and 65% of its span; first starts at 0, last ends at 1", () => {
+    const states = [0, 1, 2].map((i) => ({ distance: i, lat: 0, lon: 0 }));
+    const spans = spansFromHeights([1, 1, 1]);
+    const { frames, holds } = buildKeyframes(states, spans);
+    expect(holds[0]).toEqual([0, spans[0][0] + (spans[0][1] - spans[0][0]) * HOLD_END]);
+    expect(holds[1][0]).toBeCloseTo(1 / 3 + HOLD_START / 3, 9);
+    expect(holds[2][1]).toBe(1);
+    for (let i = 0; i < 3; i++) {
+      const mid = (holds[i][0] + holds[i][1]) / 2;
+      expect(sampleKeyframes(frames, mid).distance).toBeCloseTo(i, 9);
+      expect(sampleKeyframes(frames, holds[i][0]).distance).toBeCloseTo(i, 9);
+      expect(sampleKeyframes(frames, holds[i][1]).distance).toBeCloseTo(i, 9);
+    }
+  });
+  test("sampling is the same scrolling down or up (pure function of progress)", () => {
+    const states = [{ distance: 3 }, { distance: 9 }];
+    const { frames } = buildKeyframes(states.map((s) => ({ ...s, lon: 0 })), spansFromHeights([1, 1]));
+    const down = [0.1, 0.4, 0.7].map((t) => sampleKeyframes(frames, t).distance);
+    const up = [0.7, 0.4, 0.1].map((t) => sampleKeyframes(frames, t).distance).reverse();
+    expect(down).toEqual(up);
+  });
+  test("longitude takes the short way round", () => {
+    expect(nearestLon(170, -170)).toBe(190);
+    expect(nearestLon(-170, 170)).toBe(-190);
+    expect(nearestLon(10, 40)).toBe(40);
+  });
+  test("chapterAt picks the span containing t", () => {
+    const spans = spansFromHeights([1, 1, 2]);
+    expect(chapterAt(spans, 0)).toBe(0);
+    expect(chapterAt(spans, 0.3)).toBe(1);
+    expect(chapterAt(spans, 0.99)).toBe(2);
+    expect(chapterAt(spans, 1)).toBe(2);
+  });
+});
+
+describe("presets → scene state", () => {
+  test("region faces the centre of its cities", () => {
+    const c = validateContract(base());
+    const s = sceneStateFor("region", c.chapters[1], "desktop", c.cities);
+    const ctr = centroid(c.chapters[1].cities);
+    expect(s.lat).toBeCloseTo(ctr.lat, 9);
+    expect(s.lon).toBeCloseTo(ctr.lon, 9);
+    expect(s.pins).toBe(1);
+  });
+  test("centroid of two points on the equator is halfway", () => {
+    const c = centroid([{ lat: 0, lon: 10 }, { lat: 0, lon: 50 }]);
+    expect(c.lat).toBeCloseTo(0, 9);
+    expect(c.lon).toBeCloseTo(30, 9);
+  });
+  test("every preset has every layout", () => {
+    for (const [name, p] of Object.entries(PRESETS))
+      for (const layout of ["desktop", "mobile", "landscape"]) {
+        expect(p.distance[layout], `${name}.${layout}`).toBeGreaterThan(1);
+        expect(p.frame[layout].length).toBe(2);
+      }
+  });
+  test("night puts the sun behind the Earth; moon pulls the camera back", () => {
+    const c = validateContract(base());
+    const night = sceneStateFor("night", c.chapters[3], "desktop");
+    expect(night.sunZ).toBeLessThan(-0.8);
+    expect(night.cityBoost).toBeGreaterThan(1);
+    const moon = sceneStateFor("moon", c.chapters[4], "desktop");
+    expect(moon.distance).toBeGreaterThan(10);
+    expect(moon.moon).toBe(1);
+  });
+});
+
+describe("staging", () => {
+  test("back.out overshoots once, lands on 1", () => {
+    const peak = Math.max(...Array.from({ length: 101 }, (_, i) => backOut(i / 100)));
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThan(1.15);
+    expect(backOut(1)).toBeCloseTo(1, 9);
+  });
+  test("pins rise in order and are all up at progress 1", () => {
+    expect(pinScale(0, 0, 5)).toBe(0);
+    expect(pinScale(0.1, 0, 5)).toBeGreaterThan(pinScale(0.1, 4, 5));
+    for (let i = 0; i < 5; i++) expect(pinScale(1, i, 5)).toBeCloseTo(1, 6);
+  });
+  test("arcs: waves start in order, all complete at 1", () => {
+    expect(arcDraw(0.1, 0, 3)).toBeGreaterThan(0);
+    expect(arcDraw(0.1, 2, 3)).toBe(0);
+    for (let w = 0; w < 3; w++) expect(arcDraw(1, w, 3)).toBe(1);
+    expect([0, 1, 2, 3, 4].map((i) => waveOf(i, 5, 3))).toEqual([0, 0, 1, 1, 2]);
+  });
+  test("arc geometry: ends on the surface, never dips below it, higher for longer arcs", () => {
+    const london = { lat: 51.5, lon: -0.1 };
+    const short = arcPoints(london, { lat: 6.5, lon: 3.4 });
+    const long = arcPoints(london, { lat: 19.1, lon: 72.9 });
+    for (const a of [short, long]) {
+      expect(a.points[0].length()).toBeCloseTo(1.004, 6);
+      expect(a.points.at(-1).length()).toBeCloseTo(1.004, 6);
+      expect(Math.min(...a.points.map((p) => p.length()))).toBeGreaterThanOrEqual(1.0039);
+    }
+    expect(long.lift).toBeGreaterThan(short.lift);
+  });
+});
+
+describe("counters", () => {
+  test("format keeps the written decimals and suffix", () => {
+    expect(formatStat(2.4, decimalsOf("2.4"), "M")).toBe("2.4M");
+    expect(formatStat(38, decimalsOf("38"))).toBe("38");
+    expect(formatStat(12000, 0, "+")).toBe("12,000+");
+    expect(formatStat("n/a", 0, "")).toBe("n/a");
+  });
+});

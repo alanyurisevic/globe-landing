@@ -38,7 +38,8 @@ export function createSun({ colors, distance = 60 }) {
       group.position.copy(dir).multiplyScalar(distance);
       light.position.copy(dir).multiplyScalar(10);
     },
-    setOpacity(o) { core.material.opacity = o; halo.material.opacity = o; },
+    // haloFactor fades the un-occluded halo when the sun is well behind the Earth.
+    setOpacity(o, haloFactor = 1) { core.material.opacity = o; halo.material.opacity = o * haloFactor; },
     direction: dir,
   };
 }
