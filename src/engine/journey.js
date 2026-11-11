@@ -30,13 +30,13 @@ function readColors() {
   };
 }
 
-export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase = "/textures/", params = new URLSearchParams(location.search) }) {
+export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase = "/textures/", params = new URLSearchParams(location.search), tierOverride, onTooSlow, onFatal }) {
   const debug = createDebug(params.has("debug"));
   const reducedMQ = matchMedia("(prefers-reduced-motion: reduce)");
   const contract = validateContract(readContract(root));
   contract.warnings.forEach((w) => debug.warn(w));
 
-  const tier = pickTier({ width: innerWidth, cores: navigator.hardwareConcurrency, override: params.get("tier") });
+  const tier = pickTier({ width: innerWidth, cores: navigator.hardwareConcurrency, override: tierOverride ?? params.get("tier") });
   document.documentElement.dataset.gjTier = tier.name;
   const colors = readColors();
   const cleanups = [];
@@ -60,7 +60,8 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   const loader = new THREE.TextureLoader(manager);
   const textures = [];
   const tex = (file, srgb) => {
-    const t = loader.load(`${textureBase}${file}`, undefined, undefined, () => debug.warn(`texture failed: ${file}`));
+    // The Earth can't be drawn without its day or night map: hand over to the still-image fallback.
+    const t = loader.load(`${textureBase}${file}`, undefined, undefined, () => { debug.warn(`texture failed: ${file}`); if (/earth-(day|night)/.test(file)) onFatal?.("texture"); });
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     textures.push(t);
@@ -144,9 +145,21 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   on(window, "pageshow", (e) => { if (e.persisted) snapToScroll(); });
 
   let resizeTimer;
-  on(window, "resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { resize(); ScrollTrigger.refresh(); }, 150); });
+  // Phone toolbars change the height by ~100 px while scrolling; the canvas is sized in lvh, so ignore those.
+  let lastSize = [innerWidth, innerHeight];
+  on(window, "resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const [w, h] = lastSize;
+      if (innerWidth === w && Math.abs(innerHeight - h) < 160 && matchMedia("(pointer: coarse)").matches) return;
+      lastSize = [innerWidth, innerHeight];
+      resize();
+      ScrollTrigger.refresh();
+    }, 150);
+  });
   on(window, "pointermove", (e) => parallax.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1), { passive: true });
-  on(canvas, "webglcontextlost", (e) => { e.preventDefault(); debug.contextLost(); });
+  // Context loss: stop drawing and let the page (main.js) rebuild once the browser restores it.
+  on(canvas, "webglcontextlost", (e) => { e.preventDefault(); debug.contextLost(); renderer.setAnimationLoop(null); onFatal?.("context-lost"); });
 
   function resize() {
     const w = innerWidth, h = innerHeight;
@@ -265,7 +278,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
       probed = true;
       const { median } = debug.stats();
       debug.set({ probe: `${median.toFixed(1)} ms` });
-      if (shouldDrop(tier, median)) debug.warn("probe: high tier too slow (tier switching lands in Step 7)");
+      if (shouldDrop(tier, median)) { debug.warn(`probe: high tier too slow (${median.toFixed(1)} ms), switching to low`); onTooSlow?.(); }
     }
   };
   renderer.setAnimationLoop(frame);
@@ -291,6 +304,8 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
       textures.forEach((t) => t.dispose());
       scene.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
       renderer.dispose();
+      debug.dispose?.();
+      document.documentElement.removeAttribute("data-gj-tier");
     },
   };
 }

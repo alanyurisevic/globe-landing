@@ -213,3 +213,12 @@ html, body { overflow-x: clip; }
 }
 @keyframes gj-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gj-scroll-hint { transition: opacity .2s; } .gj-scroll-hint__mouse::after { animation: none; } }
+
+/* Fallbacks: no WebGL, Earth textures failed, or the context is lost. */
+.gj-fallback {
+  display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--gj-space) url("/fallback-hero-desktop.webp") center / cover no-repeat;
+}
+@media (max-width: 991px) { .gj-fallback { background-image: url("/fallback-hero-mobile.webp"); } }
+.no-webgl .gj-fallback, .gj-context-lost .gj-fallback { display: block; }
+.gj-context-lost .gj-canvas { visibility: hidden; }

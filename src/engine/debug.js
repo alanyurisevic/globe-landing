@@ -34,6 +34,7 @@ export function createDebug(enabled) {
       ].join("\n");
     },
     stats: () => ({ ...frameStats(samples), count: samples.length, contextLost, warnings: [...warnings], ...info }),
+    dispose: () => el?.remove(),
     resetSamples: () => { samples.length = 0; },
   };
 }

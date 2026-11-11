@@ -4,7 +4,7 @@
 
 ## Where we are
 
-Steps 0–6 built: the full five-chapter journey (dawn hero → where we work with city pins and cards → arcs from London → night side with stats → Moon pull-back with the contact form), nav, footer and NASA credits. Waiting on **Checkpoint B**: Alan reviews the whole journey on desktop. Phone checks happen after the push to dev (Alan, 2026-11-11: no USB or LAN phone debugging).
+Steps 0–7 done. The standalone journey is complete and hardened: no-WebGL / failed-texture / context-loss fallbacks (still images rendered from the engine), tier downgrade on a slow probe, phone-toolbar resize handling, reload mid-page, reduced motion. Checked by `scripts/check-resilience.ts` (8/8 pass) and `scripts/contrast-sample.ts` (150 text blocks, all pass). Next: Step 8, the Drupal module in aisandbox2.
 
 ## Active plan
 
@@ -39,7 +39,12 @@ Steps 0–6 built: the full five-chapter journey (dawn hero → where we work wi
 - **Stars: 20,000 on desktop / 8,000 on phones** (was 4,000 / 1,500), brighter, with a faint Milky Way band. 2026-11-11
 - **Ocean glint toned down** and clouds made fainter (the glint read as a white blob). 2026-11-11
 
+- **Scroll hint** at the bottom (Alan): shows on load, hides while scrolling, returns after 2 s idle, never at the end. 2026-11-11
+- **Contrast is checked with reduced motion on**, so the region chapter is sampled at its first stop only; the other tour stops use the same cards and scrims. 2026-11-11
+
 ## Measured so far
+
+- Step 7, headless Chrome on Alan's PC (2026-11-11): full scroll at 1440×900 high tier, median 6.1 ms, p95 6.2 ms, 0 long tasks over 1,968 frames. 10 engine restarts: heap change −0.6 MB. Contrast: worst text block 1.27× its WCAG requirement (desktop), 1.34× (390×844).
 
 - Desktop (Alan's PC, Chrome, high tier): 6–12 ms median frames while the window was visible, earlier in the session. Formal D4 trace is Step 7.
 - Build: 194 KB gz JS including GSAP (budget 300 KB). Textures: high ≈ 0.80 MB, low ≈ 0.27 MB.

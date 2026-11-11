@@ -21,7 +21,10 @@ export function setupCounters(stats, gsap, { reducedMotion }) {
     const raw = s.el.dataset.gjValue;
     const decimals = decimalsOf(raw);
     let anim = null;
-    if (numberEl && Number.isFinite(s.value)) {
+    // Already set up by an earlier engine instance (e.g. after a context restore): reuse it.
+    const existing = numberEl?.querySelector("[aria-hidden]");
+    if (existing) anim = existing;
+    else if (numberEl && Number.isFinite(s.value)) {
       // Keep the real value for assistive tech; show an aria-hidden copy that counts.
       const sr = document.createElement("span");
       sr.className = "gj-sr-only";
