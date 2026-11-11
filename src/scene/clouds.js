@@ -68,7 +68,7 @@ const fragment = /* glsl */ `
     float ndl = dot(normalize(vNormalW), normalize(uSunDir));
     float lit = smoothstep(-0.07, 0.25, ndl);
     vec3 col = vec3(1.0) * (0.04 + 0.96 * lit);
-    gl_FragColor = vec4(col, cover * 0.55 * uOpacity * (0.15 + 0.85 * lit));
+    gl_FragColor = vec4(col, cover * 0.38 * uOpacity * (0.15 + 0.85 * lit));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }

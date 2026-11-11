@@ -33,6 +33,12 @@ Steps 0–6 built: the full five-chapter journey (dawn hero → where we work wi
 - **Nav hides on scroll down and returns on scroll up** (Alan); always shown within 80 px of the top and whenever it has keyboard focus. 2026-11-11
 - **Fixed chapter spans** to use scroll progress (viewport centre inside the chapter); they were measured against page height, which drifted scenes against the text. 2026-11-11
 
+- **The globe changes sides per chapter** (Alan): right → centre (city tour, cards alternate left/right around it) → left → right → left, set per chapter with `data-gj-side`. Phones keep it centred up top. 2026-11-11
+- **Livelier camera** (Alan): each chapter has its own orbit angle and roll (yaw swings 0° → 160° across the page, so the stars sweep), and the camera pulls back 18% midway between chapters. Globe, sun and Moon turn with the camera so each shot keeps its framing. 2026-11-11
+- **Text and cards slide in from their own side** as they enter, and back out on scroll up. 2026-11-11
+- **Stars: 20,000 on desktop / 8,000 on phones** (was 4,000 / 1,500), brighter, with a faint Milky Way band. 2026-11-11
+- **Ocean glint toned down** and clouds made fainter (the glint read as a white blob). 2026-11-11
+
 ## Measured so far
 
 - Desktop (Alan's PC, Chrome, high tier): 6–12 ms median frames while the window was visible, earlier in the session. Formal D4 trace is Step 7.
@@ -41,7 +47,7 @@ Steps 0–6 built: the full five-chapter journey (dawn hero → where we work wi
 
 ## Known broken / incomplete
 
-- **Chrome tools get blocked on this page** by another extension that injects a chrome-extension:// frame (likely a password manager reacting to the form). The ignore attributes delay it but do not stop it. Asked Alan which extension, 2026-11-11.
+- Alan's interactive Chrome tab still freezes for the automation tools (not for visitors: headless Chrome runs the same page at 6.1 ms frames with no errors). Visual checks now use `scripts/shots.ts`.
 
 - Tier auto-drop only warns; switching lands in Step 7. Same for no-WebGL still image, context-loss rebuild, contrast sampling script, viewport matrix beyond 390×844 / 844×390 / desktop.
 - Preset numbers for region/arcs/night/moon are in `src/engine/presets.js` but not yet copied into the DESIGN-MAP preset table (D2 needs them).

@@ -16,6 +16,7 @@ const n = (x, y, z) => {
 
 export const PRESETS = {
   dawn: {
+    camera: { yaw: 0, pitch: 0, roll: 0 }, // degrees: yaw/pitch swing the view (stars sweep), roll tilts the horizon
     distance: { desktop: 3.1, mobile: 6.6, landscape: 3.6 },
     fov: { desktop: 35, mobile: 45, landscape: 35 },
     frame: { desktop: [0.2, 0.18], mobile: [0, -0.2], landscape: [0.34, 0.12] },
@@ -24,6 +25,7 @@ export const PRESETS = {
     cityBoost: 1,
   },
   region: {
+    camera: { yaw: 28, pitch: -10, roll: -5 }, // degrees: yaw/pitch swing the view (stars sweep), roll tilts the horizon
     distance: { desktop: 3.4, mobile: 6.2, landscape: 3.8 },
     fov: { desktop: 35, mobile: 45, landscape: 35 },
     frame: { desktop: [0.24, 0], mobile: [0, -0.22], landscape: [0.3, 0] },
@@ -33,6 +35,7 @@ export const PRESETS = {
     pins: 1,
   },
   arcs: {
+    camera: { yaw: 70, pitch: 12, roll: 6 }, // degrees: yaw/pitch swing the view (stars sweep), roll tilts the horizon
     distance: { desktop: 3.9, mobile: 7, landscape: 4.2 },
     fov: { desktop: 35, mobile: 45, landscape: 35 },
     frame: { desktop: [0.22, 0.02], mobile: [0, -0.22], landscape: [0.3, 0] },
@@ -43,6 +46,7 @@ export const PRESETS = {
     arcs: 1,
   },
   night: {
+    camera: { yaw: 115, pitch: -6, roll: -7 }, // degrees: yaw/pitch swing the view (stars sweep), roll tilts the horizon
     distance: { desktop: 3.3, mobile: 6.4, landscape: 3.7 },
     fov: { desktop: 35, mobile: 45, landscape: 35 },
     frame: { desktop: [0.24, 0.04], mobile: [0, -0.22], landscape: [0.3, 0.04] },
@@ -53,6 +57,7 @@ export const PRESETS = {
     arcs: 1,
   },
   moon: {
+    camera: { yaw: 160, pitch: 14, roll: 4 }, // degrees: yaw/pitch swing the view (stars sweep), roll tilts the horizon
     distance: { desktop: 13, mobile: 20, landscape: 14 },
     fov: { desktop: 35, mobile: 45, landscape: 35 },
     frame: { desktop: [0.26, -0.06], mobile: [0.12, -0.26], landscape: [0.3, -0.04] },
@@ -62,6 +67,7 @@ export const PRESETS = {
     moon: 1,
   },
   orbit: {
+    camera: { yaw: 0, pitch: 0, roll: 0 }, // degrees: yaw/pitch swing the view (stars sweep), roll tilts the horizon
     distance: { desktop: 3.2, mobile: 6, landscape: 4 },
     fov: { desktop: 35, mobile: 45, landscape: 35 },
     frame: { desktop: [0.2, 0], mobile: [0, -0.2], landscape: [0.25, 0] },
@@ -104,13 +110,25 @@ export function sceneStateFor(preset, chapter, layout, allCities = []) {
     face = pts.length ? centroid(pts) : PRESETS.orbit.face;
     face = { lat: face.lat + 8, lon: face.lon };
   }
-  const distance = p.distance[layout];
-  const sun = Array.isArray(p.sun) ? p.sun : sunOnLimb(distance, p.sun.limb, p.sun.factor);
+  // Side of the screen (desktop and landscape only; phones keep the globe centred up top).
+  const side = layout === "mobile" ? "right" : chapter.side ?? "right";
+  const mirror = side === "left";
+  let distance = p.distance[layout];
+  let frameX = Math.abs(p.frame[layout][0]);
+  if (side === "left") frameX = -frameX;
+  if (side === "center") { frameX = 0; distance *= 1.45; }
+  let sun = Array.isArray(p.sun) ? p.sun : sunOnLimb(distance, mirror ? 180 - p.sun.limb : p.sun.limb, p.sun.factor);
+  if (mirror && Array.isArray(p.sun)) sun = [-sun[0], sun[1], sun[2]];
+  const cam = p.camera ?? { yaw: 0, pitch: 0, roll: 0 };
+  const flip = mirror ? -1 : 1;
   return {
     distance,
     fov: p.fov[layout],
-    frameX: p.frame[layout][0],
+    frameX,
     frameY: p.frame[layout][1],
+    camYaw: cam.yaw,
+    camPitch: cam.pitch,
+    camRoll: cam.roll * flip,
     lat: face.lat,
     lon: face.lon,
     sunX: sun[0], sunY: sun[1], sunZ: sun[2],

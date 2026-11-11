@@ -115,7 +115,7 @@ body {
 .gj-card {
   position: relative; padding: 24px; border-radius: 16px;
   background: rgba(5, 6, 13, 0.88); border: 1px solid var(--gj-card-border);
-  transition: border-color .3s, transform .3s;
+  transition: border-color .3s;
 }
 [data-gj-tier="high"] .gj-card { background: var(--gj-card-fill); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .gj-card[data-gj-active] { border-color: var(--gj-yellow); }
@@ -183,3 +183,16 @@ body {
 .gj-nav { transition: background-color .3s, transform .35s cubic-bezier(.2,.7,.2,1); will-change: transform; }
 .gj-nav[data-hidden] { transform: translateY(-110%); }
 @media (prefers-reduced-motion: reduce) { .gj-nav { transition: none; } }
+
+/* ---- Globe changes sides (data-gj-side = where the globe sits; text goes opposite) ---- */
+@media (min-width: 992px) {
+  .gj-chapter[data-gj-side="left"] .gj-chapter__inner { align-items: flex-end; }
+  .gj-chapter[data-gj-side="center"] .gj-copy { max-width: 560px; }
+  /* City cards alternate around a centred globe. */
+  .gj-chapter[data-gj-side="center"] .gj-cards { max-width: none; width: 100%; }
+  .gj-chapter[data-gj-side="center"] .gj-card { width: min(380px, 30vw); }
+  .gj-chapter[data-gj-side="center"] .gj-card:nth-child(even) { margin-left: auto; }
+}
+
+/* Slide-in offsets must never widen the page (clip, not hidden, so sticky still works). */
+html, body { overflow-x: clip; }

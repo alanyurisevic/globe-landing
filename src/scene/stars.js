@@ -40,15 +40,26 @@ export function createStars({ count, seed = 7, radius = 90, color }) {
   const size = new Float32Array(count);
   const phase = new Float32Array(count);
   const bright = new Float32Array(count);
+  // A faint Milky Way: ~35% of the stars crowd a tilted band around the sky.
+  const band = new THREE.Vector3(0.35, 1, -0.25).normalize(); // the band's pole
+  const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5; // cheap bell curve in −1..1
+  const v = new THREE.Vector3();
   for (let i = 0; i < count; i++) {
+    const inBand = rand() < 0.35;
     // Uniform on a sphere.
     const u = rand() * 2 - 1;
     const t = rand() * Math.PI * 2;
     const r = Math.sqrt(1 - u * u);
-    pos.set([radius * r * Math.cos(t), radius * u, radius * r * Math.sin(t)], i * 3);
-    const big = rand() < 0.03;
-    size[i] = big ? 2.6 + rand() * 1.6 : 0.9 + rand() * 1.3;
-    bright[i] = big ? 0.85 + rand() * 0.15 : 0.18 + rand() * 0.45;
+    v.set(r * Math.cos(t), u, r * Math.sin(t));
+    if (inBand) {
+      // Squash toward the band's plane: remove most of the component along its pole.
+      const along = v.dot(band);
+      v.addScaledVector(band, -along + gauss() * 0.12).normalize();
+    }
+    pos.set([v.x * radius, v.y * radius, v.z * radius], i * 3);
+    const big = rand() < 0.035;
+    size[i] = big ? 2.8 + rand() * 1.8 : inBand ? 0.9 + rand() * 1.0 : 1.1 + rand() * 1.5;
+    bright[i] = big ? 0.9 + rand() * 0.1 : inBand ? 0.22 + rand() * 0.35 : 0.35 + rand() * 0.55;
     phase[i] = rand();
   }
   const geo = new THREE.BufferGeometry();

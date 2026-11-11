@@ -47,8 +47,8 @@ const fragment = /* glsl */ `
 
     // Ocean glint, water only.
     vec3 h = normalize(l + v);
-    float spec = pow(max(dot(n, h), 0.0), 60.0) * water * day;
-    col += vec3(1.0, 0.92, 0.78) * spec * 0.55;
+    float spec = pow(max(dot(n, h), 0.0), 220.0) * water * day;
+    col += vec3(1.0, 0.92, 0.78) * spec * 0.22;
 
     // City lights on the dark side.
     float lights = texture2D(uNight, vUv).r;

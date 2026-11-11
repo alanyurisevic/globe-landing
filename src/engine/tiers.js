@@ -5,8 +5,8 @@
 // at 1.5× (7M pixels) renders at about 3.2M instead.
 
 export const TIERS = {
-  high: { name: "high", dprCap: 1.75, maxPixels: 3_200_000, textures: "high", clouds: true, stars: 4000, blur: true },
-  low: { name: "low", dprCap: 1.25, maxPixels: 1_600_000, textures: "low", clouds: false, stars: 1500, blur: false },
+  high: { name: "high", dprCap: 1.75, maxPixels: 3_200_000, textures: "high", clouds: true, stars: 20000, blur: true },
+  low: { name: "low", dprCap: 1.25, maxPixels: 1_600_000, textures: "low", clouds: false, stars: 8000, blur: false },
 };
 
 export function pickTier({ width, cores, override } = {}) {

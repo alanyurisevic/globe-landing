@@ -117,12 +117,14 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
     // Region chapters tour their cities: the globe faces each city while its card is centred.
     contract.chapters.forEach((c, i) => {
       if (c.preset !== "region" || c.cities.length < 2) return;
-      const stops = c.cities.map((city) => {
+      const n = c.cities.length;
+      const stops = c.cities.map((city, k) => {
         const r = city.el.getBoundingClientRect();
         const at = progressCentred(r.top + scrollY - rootTop + r.height / 2, vh, rootH);
-        return { at, state: { ...states[i], ...tourFace(city) } };
+        // The camera drifts a few degrees across the tour so the stars keep moving between stops.
+        return { at, state: { ...states[i], ...tourFace(city), camYaw: states[i].camYaw + (k - (n - 1) / 2) * 6 } };
       });
-      frames = insertStops(frames, spans[i], holds[i], stops);
+      frames = insertStops(frames, spans[i], holds[i], stops, i);
       holds[i] = [stops[0].at, stops[stops.length - 1].at].sort((x, y) => x - y);
     });
     debug.set({ layout, chapters: contract.chapters.map((c) => c.preset).join(" → ") });
@@ -182,18 +184,36 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   }
 
   // --- Apply state --------------------------------------------------------
+  // The camera orbits the globe (yaw/pitch) and rolls. Everything that defines
+  // the shot (globe facing, sun, Moon) is expressed relative to the camera and
+  // turned with it, so the framing holds; only the starfield stays put, which
+  // is what makes the stars sweep past as the camera moves.
   const sunDir = new THREE.Vector3();
+  const camEuler = new THREE.Euler(0, 0, 0, "YXZ");
+  const camQuat = new THREE.Quaternion();
+  const faceQuat = new THREE.Quaternion();
+  const faceEuler = new THREE.Euler(0, 0, 0, "XYZ");
+  const DEG = Math.PI / 180;
   function apply(s) {
+    camEuler.set(-s.camPitch * DEG, s.camYaw * DEG, 0, "YXZ");
+    camQuat.setFromEuler(camEuler);
+
     const r = rotationToFace(s.lat, s.lon);
-    globe.rotation.set(r.x, r.y, 0);
-    sunDir.set(s.sunX, s.sunY, s.sunZ).normalize();
+    faceQuat.setFromEuler(faceEuler.set(r.x, r.y, 0, "XYZ"));
+    globe.quaternion.copy(camQuat).multiply(faceQuat);
+
+    sunDir.set(s.sunX, s.sunY, s.sunZ).normalize().applyQuaternion(camQuat);
     sun.setDirection(sunDir);
     earth.uniforms.uSunDir.value.copy(sunDir);
     atmosphere.uniforms.uSunDir.value.copy(sunDir);
     if (clouds) clouds.uniforms.uSunDir.value.copy(sunDir);
     earth.uniforms.uCityBoost.value = s.cityBoost;
-    camera.position.set(0, 0, s.distance);
+    moon?.place(camQuat, s.frameX < 0 ? -1 : 1);
+
+    camera.position.set(0, 0, s.distance).applyQuaternion(camQuat);
+    camera.up.set(0, 1, 0).applyQuaternion(camQuat);
     camera.lookAt(0, 0, 0);
+    camera.rotateZ(s.camRoll * DEG);
     camera.fov = s.fov;
     const w = innerWidth, h = innerHeight;
     camera.setViewOffset(w, h, -s.frameX * w, -s.frameY * h, w, h);
@@ -201,7 +221,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   }
 
   // --- Loop ---------------------------------------------------------------
-  const clock = new THREE.Clock();
+  const started = performance.now();
   const startedAt = performance.now();
   let probed = false;
   let visible = true;
@@ -212,14 +232,14 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   // force: render even when the tab is hidden (testing hook; see AGENTS.md).
   const frame = (now, force = false) => {
     if (!force && (!visible || document.hidden)) return;
-    const time = clock.getElapsedTime();
+    const time = (now - started) / 1000;
     const still = reducedMQ.matches;
     const t = progress.t;
     updateActive(t);
 
     // Reduced motion: no travel; show the active chapter's held scene.
     const sampleAt = still ? holds[activeChapter]?.[0] ?? t : t;
-    const s = sampleKeyframes(frames, sampleAt, power2InOut);
+    const s = sampleKeyframes(frames, sampleAt, power2InOut, still ? 0 : 0.18);
     if (s) {
       apply(s);
       pins?.update(still ? Math.min(1, s.pins) : s.pins, activeCity, time, still);

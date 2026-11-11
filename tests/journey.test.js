@@ -236,3 +236,60 @@ describe("nav state", () => {
     expect(navState("shown", 497, 500)).toBe("shown");
   });
 });
+
+import { revealSide } from "../src/ui/reveal.js";
+
+describe("globe sides and camera", () => {
+  test("side is optional (default right) and bad values warn", () => {
+    const d = base();
+    d.chapters[1].side = "center";
+    d.chapters[2].side = "middle";
+    const c = validateContract(d);
+    expect(c.chapters[0].side).toBe("right");
+    expect(c.chapters[1].side).toBe("center");
+    expect(c.chapters[2].side).toBe("right");
+    expect(c.warnings.some((w) => w.includes("middle"))).toBe(true);
+  });
+  test("left mirrors the framing, sun and roll; center frames the globe in the middle, further back", () => {
+    const c = validateContract(base());
+    const ch = c.chapters[2];
+    const right = sceneStateFor("arcs", { ...ch, side: "right" }, "desktop", c.cities);
+    const left = sceneStateFor("arcs", { ...ch, side: "left" }, "desktop", c.cities);
+    const center = sceneStateFor("arcs", { ...ch, side: "center" }, "desktop", c.cities);
+    expect(left.frameX).toBeCloseTo(-right.frameX, 9);
+    expect(left.sunX).toBeCloseTo(-right.sunX, 9);
+    expect(left.camRoll).toBeCloseTo(-right.camRoll, 9);
+    expect(center.frameX).toBe(0);
+    expect(center.distance).toBeGreaterThan(right.distance);
+  });
+  test("phones ignore sides (globe stays centred up top)", () => {
+    const c = validateContract(base());
+    const s = sceneStateFor("arcs", { ...c.chapters[2], side: "left" }, "mobile", c.cities);
+    expect(s.frameX).toBeGreaterThanOrEqual(0);
+  });
+  test("the camera swings further round as the story goes on", () => {
+    const yaws = ["dawn", "region", "arcs", "night", "moon"].map((p) => PRESETS[p].camera.yaw);
+    expect(yaws).toEqual([...yaws].sort((a, b) => a - b));
+    expect(yaws.at(-1) - yaws[0]).toBeGreaterThanOrEqual(120);
+  });
+  test("camera pulls back mid-leg between chapters, not at the ends, not within a tour", () => {
+    const frames = [
+      { at: 0, state: { distance: 3, lon: 0 }, chapter: 0 },
+      { at: 0.4, state: { distance: 3, lon: 0 }, chapter: 0 },
+      { at: 0.6, state: { distance: 3, lon: 0 }, chapter: 1 },
+      { at: 0.8, state: { distance: 3, lon: 0 }, chapter: 1 },
+    ];
+    expect(sampleKeyframes(frames, 0.5, undefined, 0.2).distance).toBeCloseTo(3.6, 9);
+    expect(sampleKeyframes(frames, 0.4, undefined, 0.2).distance).toBeCloseTo(3, 9);
+    expect(sampleKeyframes(frames, 0.7, undefined, 0.2).distance).toBeCloseTo(3, 9);
+  });
+});
+
+describe("reveals", () => {
+  test("cards alternate sides; text enters from the side it sits on", () => {
+    expect([0, 1, 2, 3].map((index) => revealSide({ isCard: true, index }))).toEqual([-1, 1, -1, 1]);
+    expect(revealSide({ isCard: false, chapterSide: "left", desktop: true })).toBe(1);
+    expect(revealSide({ isCard: false, chapterSide: "right", desktop: true })).toBe(-1);
+    expect(revealSide({ isCard: false, chapterSide: "left", desktop: false })).toBe(-1);
+  });
+});

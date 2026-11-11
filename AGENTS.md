@@ -70,6 +70,7 @@ tests/        bun tests
 | Purple `#8B5CF6` or darker for text | Use `--gj-purple-light` |
 | Trusting a screenshot of an offscreen tab for motion | Tick GSAP by hand, then scrub |
 | Waiting on `requestAnimationFrame` in a hidden Chrome window (the automation window is often covered): it never fires and the call times out like a frozen page | Check `document.hidden`; use `__gj.renderAt(t)` to render frames by hand |
+| Fighting the interactive Chrome tab when it freezes (hidden window, tab group collapses, extension frames) | `bun scripts/shots.ts out 1600 900 "hero=0" "london=[data-gj-city-id=london]"` drives its own headless Chrome over CDP |
 | Removing `data-1p-ignore` / `data-lpignore` / `data-bwignore` from the contact form | A password-manager extension injects its own frame into the form and the Chrome tools can't screenshot or script the page |
 
 ## 9. State documents

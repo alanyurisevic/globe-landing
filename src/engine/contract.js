@@ -4,6 +4,7 @@
 
 export const CONTRACT_VERSION = "1";
 export const KNOWN_PRESETS = ["dawn", "region", "arcs", "night", "moon", "orbit"];
+export const KNOWN_SIDES = ["left", "right", "center"];
 
 /** DOM → plain data. Keeps element references for the engine. */
 export function readContract(root) {
@@ -19,6 +20,7 @@ export function readContract(root) {
       id: el.dataset.gjId,
       preset: el.dataset.gjPreset,
       arcOrigin: el.dataset.gjArcOrigin,
+      side: el.dataset.gjSide,
       cities: [...el.querySelectorAll("[data-gj-city]")].map((c) => ({
         el: c, id: c.dataset.gjCityId, lat: c.dataset.gjLat, lon: c.dataset.gjLon, name: c.dataset.gjCityName,
       })),
@@ -70,7 +72,11 @@ export function validateContract(data) {
       stats.push({ ...s, value });
     }
 
-    chapters.push({ ...c, id, preset, cities, stats });
+    // Optional: which side of the screen the globe sits on (text goes opposite). Default right.
+    let side = c.side ?? "right";
+    if (!KNOWN_SIDES.includes(side)) { warn(`chapter "${id}": unknown side "${side}", using right`); side = "right"; }
+
+    chapters.push({ ...c, id, preset, side, cities, stats });
   });
 
   // Arc origins resolve against every city on the page.

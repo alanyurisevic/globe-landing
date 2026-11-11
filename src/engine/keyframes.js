@@ -59,23 +59,30 @@ export function buildKeyframes(states, spans) {
     const holdOut = i === states.length - 1 ? 1 : a + len * HOLD_END;
     const state = { ...s, lon: nearestLon(prevLon, s.lon) };
     prevLon = state.lon;
-    frames.push({ at: holdIn, state });
-    if (holdOut > holdIn) frames.push({ at: holdOut, state });
+    frames.push({ at: holdIn, state, chapter: i });
+    if (holdOut > holdIn) frames.push({ at: holdOut, state, chapter: i });
     holds.push([holdIn, holdOut]);
   });
   return { frames, holds };
 }
 
-/** Sample the keyframes at journey progress t with an ease on each travel leg. */
-export function sampleKeyframes(frames, t, ease = (x) => x) {
+/**
+ * Sample the keyframes at journey progress t with an ease on each travel leg.
+ * swell: on legs between two different chapters, the camera pulls back by up
+ * to this fraction of its distance at mid-leg (0 at both ends), so chapter
+ * changes feel like a move rather than a slide.
+ */
+export function sampleKeyframes(frames, t, ease = (x) => x, swell = 0) {
   if (!frames.length) return null;
   if (t <= frames[0].at) return { ...frames[0].state };
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1], b = frames[i];
     if (t <= b.at) {
-      const k = b.at === a.at ? 1 : ease((t - a.at) / (b.at - a.at));
+      const raw = b.at === a.at ? 1 : (t - a.at) / (b.at - a.at);
+      const k = ease(raw);
       const out = {};
       for (const key of Object.keys(b.state)) out[key] = a.state[key] + (b.state[key] - a.state[key]) * k;
+      if (swell && a.chapter !== b.chapter && "distance" in out) out.distance *= 1 + swell * Math.sin(Math.PI * raw);
       return out;
     }
   }
@@ -88,15 +95,15 @@ export function sampleKeyframes(frames, t, ease = (x) => x) {
  * holdOut are removed, the stops are clamped into the span and inserted, and
  * longitudes are re-unwrapped so every leg takes the short way round.
  */
-export function insertStops(frames, span, hold, stops) {
+export function insertStops(frames, span, hold, stops, chapter) {
   const [a, b] = span;
   const eps = 1e-6;
   const kept = frames.filter((f) => f.at < hold[0] - eps || f.at > hold[1] + eps);
   const clamped = stops
-    .map((s) => ({ at: Math.min(b - eps, Math.max(a + eps, s.at)), state: { ...s.state } }))
+    .map((s) => ({ at: Math.min(b - eps, Math.max(a + eps, s.at)), state: { ...s.state }, chapter }))
     .sort((x, y) => x.at - y.at);
   const all = [...kept, ...clamped].sort((x, y) => x.at - y.at);
-  for (let i = 1; i < all.length; i++) all[i] = { at: all[i].at, state: { ...all[i].state, lon: nearestLon(all[i - 1].state.lon, all[i].state.lon) } };
+  for (let i = 1; i < all.length; i++) all[i] = { ...all[i], state: { ...all[i].state, lon: nearestLon(all[i - 1].state.lon, all[i].state.lon) } };
   return all;
 }
 
