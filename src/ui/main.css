@@ -179,3 +179,7 @@ body {
   .gj-card { margin-bottom: 48svh; }
   .gj-card:last-child { margin-bottom: 0; }
 }
+/* Nav hides while scrolling down, comes back on scroll up (ui/page.js). */
+.gj-nav { transition: background-color .3s, transform .35s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.gj-nav[data-hidden] { transform: translateY(-110%); }
+@media (prefers-reduced-motion: reduce) { .gj-nav { transition: none; } }

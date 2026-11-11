@@ -7,7 +7,10 @@ import { createDebug } from "./debug.js";
 import { rotationToFace, sunSeenAngle, haloVisibility } from "./math.js";
 import { layoutFor, sceneStateFor } from "./presets.js";
 import { readContract, validateContract } from "./contract.js";
-import { spansFromHeights, buildKeyframes, sampleKeyframes, chapterAt, power2InOut } from "./keyframes.js";
+import { spansFromLayout, progressCentred, insertStops, buildKeyframes, sampleKeyframes, chapterAt, power2InOut } from "./keyframes.js";
+
+/** Where the globe faces for one tour stop: the city, tilted a little less toward the pole so it isn't foreshortened. */
+export const tourFace = (city) => ({ lat: city.lat * 0.75, lon: city.lon });
 import { createEarth } from "../scene/earth.js";
 import { createAtmosphere } from "../scene/atmosphere.js";
 import { createClouds } from "../scene/clouds.js";
@@ -100,9 +103,28 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   let holds = [];
   function rebuild() {
     layout = layoutFor(innerWidth, innerHeight);
-    spans = spansFromHeights(contract.chapters.map((c) => c.el.offsetHeight));
+    const rootTop = root.getBoundingClientRect().top + scrollY;
+    const vh = innerHeight;
+    const rootH = root.offsetHeight;
+    const docTop = (el) => el.getBoundingClientRect().top + scrollY - rootTop;
+    spans = spansFromLayout(
+      contract.chapters.map((c) => docTop(c.el)),
+      contract.chapters.map((c) => c.el.offsetHeight),
+      vh, rootH,
+    );
     const states = contract.chapters.map((c) => sceneStateFor(c.preset, c, layout, contract.cities));
     ({ frames, holds } = buildKeyframes(states, spans));
+    // Region chapters tour their cities: the globe faces each city while its card is centred.
+    contract.chapters.forEach((c, i) => {
+      if (c.preset !== "region" || c.cities.length < 2) return;
+      const stops = c.cities.map((city) => {
+        const r = city.el.getBoundingClientRect();
+        const at = progressCentred(r.top + scrollY - rootTop + r.height / 2, vh, rootH);
+        return { at, state: { ...states[i], ...tourFace(city) } };
+      });
+      frames = insertStops(frames, spans[i], holds[i], stops);
+      holds[i] = [stops[0].at, stops[stops.length - 1].at].sort((x, y) => x - y);
+    });
     debug.set({ layout, chapters: contract.chapters.map((c) => c.preset).join(" → ") });
   }
   rebuild();

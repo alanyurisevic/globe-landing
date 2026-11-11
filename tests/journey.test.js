@@ -185,3 +185,54 @@ describe("counters", () => {
     expect(formatStat("n/a", 0, "")).toBe("n/a");
   });
 });
+
+import { insertStops, spansFromLayout, progressCentred } from "../src/engine/keyframes.js";
+import { navState } from "../src/ui/page.js";
+
+describe("tour stops", () => {
+  const st = (lon, d = 3) => ({ distance: d, lat: 0, lon });
+  test("stops replace the hold and are visited in order, short way round", () => {
+    const spans = [[0, 0.3], [0.3, 0.7], [0.7, 1]];
+    const { frames, holds } = buildKeyframes([st(10), st(0), st(40)], spans);
+    const stops = [{ at: 0.4, state: st(-99) }, { at: 0.5, state: st(-74) }, { at: 0.6, state: st(170) }, { at: 0.65, state: st(-170) }];
+    const out = insertStops(frames, spans[1], holds[1], stops);
+    expect(out.map((f) => f.at)).toEqual([...out.map((f) => f.at)].sort((a, b) => a - b));
+    expect(sampleKeyframes(out, 0.4).lon).toBeCloseTo(-99, 6);
+    expect(sampleKeyframes(out, 0.5).lon).toBeCloseTo(-74, 6);
+    // 170 → -170 is a 20° step, not 340°.
+    const a = sampleKeyframes(out, 0.6).lon, b = sampleKeyframes(out, 0.65).lon;
+    expect(Math.abs(b - a)).toBeCloseTo(20, 6);
+  });
+  test("stops outside the span are clamped into it", () => {
+    const spans = [[0, 0.5], [0.5, 1]];
+    const { frames, holds } = buildKeyframes([st(0), st(0)], spans);
+    const out = insertStops(frames, spans[0], holds[0], [{ at: -0.2, state: st(5) }, { at: 0.9, state: st(6) }]);
+    for (const f of out.filter((f) => f.state.lon === 5 || f.state.lon === 6)) { expect(f.at).toBeGreaterThan(0); expect(f.at).toBeLessThan(0.5); }
+  });
+});
+
+describe("spans from layout", () => {
+  test("a chapter owns the progress while the viewport centre is inside it", () => {
+    // Three 1000px chapters, 800px viewport → travel 2200.
+    const s = spansFromLayout([0, 1000, 2000], [1000, 1000, 1000], 800, 3000);
+    expect(s[0][0]).toBe(0);
+    expect(s[0][1]).toBeCloseTo((1000 - 400) / 2200, 9);
+    expect(s[1][1]).toBeCloseTo((2000 - 400) / 2200, 9);
+    expect(s[2][1]).toBe(1);
+    expect(s[1][0]).toBe(s[0][1]);
+  });
+  test("progressCentred matches scroll math", () => {
+    expect(progressCentred(400, 800, 3000)).toBe(0);
+    expect(progressCentred(1500, 800, 3000)).toBeCloseTo(0.5, 9);
+  });
+});
+
+describe("nav state", () => {
+  test("shown near the top whatever the direction", () => expect(navState("hidden", 40, 10)).toBe("shown"));
+  test("hides on scroll down, shows on scroll up, ignores jitter", () => {
+    expect(navState("shown", 500, 400)).toBe("hidden");
+    expect(navState("hidden", 480, 500)).toBe("shown");
+    expect(navState("hidden", 503, 500)).toBe("hidden");
+    expect(navState("shown", 497, 500)).toBe("shown");
+  });
+});

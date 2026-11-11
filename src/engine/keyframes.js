@@ -19,6 +19,25 @@ export function spansFromHeights(heights) {
   });
 }
 
+/**
+ * Chapter spans in scroll progress (0..1 over rootHeight − viewport): a
+ * chapter owns the progress range while the viewport centre is inside it.
+ * tops are relative to the root's top. First span starts at 0, last ends at 1.
+ */
+export function spansFromLayout(tops, heights, viewport, rootHeight) {
+  const travel = Math.max(1, rootHeight - viewport);
+  const p = (y) => Math.min(1, Math.max(0, (y - viewport / 2) / travel));
+  const spans = tops.map((top, i) => [p(top), p(top + heights[i])]);
+  if (spans.length) { spans[0][0] = 0; spans[spans.length - 1][1] = 1; }
+  for (let i = 1; i < spans.length; i++) spans[i][0] = spans[i - 1][1];
+  return spans;
+}
+
+/** Scroll progress at which an element's centre sits at the viewport centre. */
+export function progressCentred(centreY, viewport, rootHeight) {
+  return Math.min(1, Math.max(0, (centreY - viewport / 2) / Math.max(1, rootHeight - viewport)));
+}
+
 /** Wrap a longitude so it's the shortest way round from `from`. */
 export function nearestLon(from, to) {
   let d = ((to - from + 540) % 360) - 180;
@@ -61,6 +80,24 @@ export function sampleKeyframes(frames, t, ease = (x) => x) {
     }
   }
   return { ...frames[frames.length - 1].state };
+}
+
+/**
+ * Replace one chapter's hold with a series of stops (a tour). `stops` are
+ * { at, state } inside the chapter's span; the hold frames between holdIn and
+ * holdOut are removed, the stops are clamped into the span and inserted, and
+ * longitudes are re-unwrapped so every leg takes the short way round.
+ */
+export function insertStops(frames, span, hold, stops) {
+  const [a, b] = span;
+  const eps = 1e-6;
+  const kept = frames.filter((f) => f.at < hold[0] - eps || f.at > hold[1] + eps);
+  const clamped = stops
+    .map((s) => ({ at: Math.min(b - eps, Math.max(a + eps, s.at)), state: { ...s.state } }))
+    .sort((x, y) => x.at - y.at);
+  const all = [...kept, ...clamped].sort((x, y) => x.at - y.at);
+  for (let i = 1; i < all.length; i++) all[i] = { at: all[i].at, state: { ...all[i].state, lon: nearestLon(all[i - 1].state.lon, all[i].state.lon) } };
+  return all;
 }
 
 /** Which chapter index is "active" at progress t (the one whose span contains t). */

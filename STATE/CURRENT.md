@@ -29,6 +29,10 @@ Steps 0–6 built: the full five-chapter journey (dawn hero → where we work wi
 - **Region chapter and contact chapter flow normally** (not pinned), because five cards / a form don't fit one screen. 2026-11-11
 - **Arcs stay drawn into the night chapter** (they read well over the city lights); pins dim to 35%. 2026-11-11
 
+- **Where we work is now a city tour** (Alan: more globe rotation, North American cities): Mexico City → Toronto → New York → London → Lagos → Nairobi → Dubai → Mumbai, the globe facing each city while its card is centred, tilted to 75% of the city latitude. 2026-11-11
+- **Nav hides on scroll down and returns on scroll up** (Alan); always shown within 80 px of the top and whenever it has keyboard focus. 2026-11-11
+- **Fixed chapter spans** to use scroll progress (viewport centre inside the chapter); they were measured against page height, which drifted scenes against the text. 2026-11-11
+
 ## Measured so far
 
 - Desktop (Alan's PC, Chrome, high tier): 6–12 ms median frames while the window was visible, earlier in the session. Formal D4 trace is Step 7.
@@ -36,6 +40,8 @@ Steps 0–6 built: the full five-chapter journey (dawn hero → where we work wi
 - Tests: 51 pass (contract, keyframes, presets, staging, arcs, counters, tiers, textures, math).
 
 ## Known broken / incomplete
+
+- **Chrome tools get blocked on this page** by another extension that injects a chrome-extension:// frame (likely a password manager reacting to the form). The ignore attributes delay it but do not stop it. Asked Alan which extension, 2026-11-11.
 
 - Tier auto-drop only warns; switching lands in Step 7. Same for no-WebGL still image, context-loss rebuild, contrast sampling script, viewport matrix beyond 390×844 / 844×390 / desktop.
 - Preset numbers for region/arcs/night/moon are in `src/engine/presets.js` but not yet copied into the DESIGN-MAP preset table (D2 needs them).
