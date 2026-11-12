@@ -12,6 +12,14 @@
   z-index: 0; pointer-events: none; transition: opacity .2s;
 }
 
+/* Satellite cursor (mouse and trackpad only). Links, buttons and fields keep
+   their usual cursors so it's still clear what's clickable or typeable. */
+@media (pointer: fine) {
+  html:has([data-gj-root]) body { cursor: url("./assets/cursor-satellite.svg") 16 16, auto; }
+  html:has([data-gj-root]) :is(a, button, [role="button"], label, select, summary) { cursor: pointer; }
+  html:has([data-gj-root]) :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]), textarea) { cursor: text; }
+}
+
 /* Buttons */
 .gj-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
