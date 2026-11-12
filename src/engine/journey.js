@@ -16,6 +16,7 @@ import { createAtmosphere } from "../scene/atmosphere.js";
 import { createClouds } from "../scene/clouds.js";
 import { createStars, createParallax } from "../scene/stars.js";
 import { createSun } from "../scene/sun.js";
+import { createFlare } from "../scene/flare.js";
 import { createPins } from "../scene/pins.js";
 import { createArcs } from "../scene/arcs.js";
 import { createMoon } from "../scene/moon.js";
@@ -81,6 +82,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
   const parallax = createParallax();
   const sun = createSun({ colors });
   scene.add(sun.group, sun.light);
+  const flare = createFlare();
 
   const regionCities = contract.chapters.filter((c) => c.preset === "region").flatMap((c) => c.cities);
   const pins = regionCities.length ? createPins({ cities: regionCities, colors }) : null;
@@ -167,6 +169,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    flare.resize(w, h);
     stars.uniforms.uPixelRatio.value = dpr;
     debug.set({ tier: tier.name, dpr: dpr.toFixed(2), viewport: `${w}×${h}` });
   }
@@ -271,6 +274,13 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
     stars.uniforms.uTwinkle.value = still ? 0 : 1;
     parallax.step(stars.group, !still);
     renderer.render(scene, camera);
+    // Lens flare overlay, drawn on top without clearing the frame.
+    flare.update(sun.group.position, camera, Math.max(0, fade.value) * haloFactor, still ? 0 : time);
+    if (flare.scene.visible) {
+      renderer.autoClear = false;
+      renderer.render(flare.scene, flare.camera);
+      renderer.autoClear = true;
+    }
     debug.tick(now);
 
     if (!probed && fade.target === 1 && now - startedAt > 2500) {
@@ -300,6 +310,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
       tween.kill();
       cleanups.forEach((f) => f());
       counters.destroy();
+      flare.dispose();
       pins?.dispose(); arcs?.dispose(); moon?.dispose(); clouds?.dispose();
       textures.forEach((t) => t.dispose());
       scene.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
