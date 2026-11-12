@@ -180,7 +180,6 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
     if (i !== activeChapter) {
       activeChapter = i;
       contract.chapters.forEach((c, k) => c.el.toggleAttribute("data-gj-active", k === i));
-      if (contract.chapters[i]?.stats.length) counters.play();
       if (reducedMQ.matches) { canvas.style.opacity = "0"; requestAnimationFrame(() => (canvas.style.opacity = "")); }
     }
     activeCity = null;
@@ -300,6 +299,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
       st.kill();
       tween.kill();
       cleanups.forEach((f) => f());
+      counters.destroy();
       pins?.dispose(); arcs?.dispose(); moon?.dispose(); clouds?.dispose();
       textures.forEach((t) => t.dispose());
       scene.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });

@@ -1,6 +1,7 @@
 // Stat counters. The final value is always in the HTML (screen readers and
-// no-JS see it). On first entry the visible copy counts up once; the
-// animated copy is aria-hidden and never re-runs when scrolling back.
+// no-JS see it). The visible copy is aria-hidden and counts up from zero
+// every time the stats scroll into view, staggered left to right. Once they
+// are fully off screen it resets to zero, out of sight, ready for next time.
 
 /** Format a value the way it's written in the DOM (keeps decimals, adds separators). Pure. */
 export function formatStat(value, decimals, suffix = "") {
@@ -35,22 +36,43 @@ export function setupCounters(stats, gsap, { reducedMotion }) {
       numberEl.textContent = "";
       numberEl.append(sr, anim);
     }
-    return { s, anim, decimals, played: false };
+    return { s, anim, decimals, tween: null };
   });
 
+  const zero = (it) => {
+    it.tween?.kill();
+    it.anim.textContent = formatStat(0, it.decimals, it.s.suffix);
+  };
+  const count = (it, delay) => {
+    zero(it);
+    const o = { v: 0 };
+    it.tween = gsap.to(o, {
+      v: it.s.value, duration: 1.6, delay, ease: "power2.out",
+      onUpdate: () => { it.anim.textContent = formatStat(o.v, it.decimals, it.s.suffix); },
+      onComplete: () => { it.anim.textContent = formatStat(it.s.value, it.decimals, it.s.suffix); },
+    });
+  };
+
+  const live = items.filter((it) => it.anim);
+  const groups = [...new Set(live.map((it) => it.s.el.parentElement))];
+  let io = null;
+  if (!reducedMotion && live.length && "IntersectionObserver" in window) {
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const group = live.filter((it) => it.s.el.parentElement === e.target);
+        if (e.isIntersecting && e.intersectionRatio >= 0.35) group.forEach((it, k) => count(it, k * 0.12));
+        else if (!e.isIntersecting) group.forEach(zero);
+      }
+    }, { threshold: [0, 0.35] });
+    groups.forEach((g) => io.observe(g));
+  }
+
   return {
-    play() {
-      for (const it of items) {
-        if (it.played || !it.anim) continue;
-        it.played = true;
-        if (reducedMotion) continue;
-        const o = { v: 0 };
-        it.anim.textContent = formatStat(0, it.decimals, it.s.suffix);
-        gsap.to(o, {
-          v: it.s.value, duration: 1.2, ease: "power1.out",
-          onUpdate: () => { it.anim.textContent = formatStat(o.v, it.decimals, it.s.suffix); },
-          onComplete: () => { it.anim.textContent = formatStat(it.s.value, it.decimals, it.s.suffix); },
-        });
+    destroy() {
+      io?.disconnect();
+      for (const it of live) {
+        it.tween?.kill();
+        it.anim.textContent = formatStat(it.s.value, it.decimals, it.s.suffix);
       }
     },
   };
