@@ -74,6 +74,7 @@
 .gj-lede p { margin: 0 0 1em; }
 .gj-lede p:last-child { margin-bottom: 0; }
 .gj-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+:is(.gj-stats, .gj-steps) + .gj-actions { margin-top: 32px; }
 @media (min-width: 992px) {
   .gj-eyebrow { font-size: 13px; }
   .gj-h1 { font-size: 72px; }
@@ -102,6 +103,14 @@
 .gj-card__place { margin: 0 0 8px; color: var(--gj-yellow); font: 600 12px/1.2 var(--gj-font-body); letter-spacing: .12em; text-transform: uppercase; }
 .gj-card__title { margin: 0 0 8px; color: var(--gj-text); font: 600 20px/1.2 var(--gj-font-display); }
 .gj-card__text { margin: 0; color: var(--gj-text-muted); font-size: 15px; line-height: 1.5; }
+.gj-card__link, .gj-card__link:visited {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; margin-bottom: -10px;
+  color: var(--gj-yellow); font: 600 15px/1.2 var(--gj-font-body); text-decoration: none;
+}
+.gj-card__link span { display: inline-block; margin-left: 4px; transition: transform .2s; }
+.gj-card__link:hover { color: var(--gj-yellow); text-decoration: underline; text-underline-offset: 4px; }
+.gj-card__link:hover span { transform: translateX(4px); }
+.gj-card .gj-card__link:focus-visible { outline: 2px solid var(--gj-yellow); outline-offset: 2px; border-radius: 4px; }
 @media (min-width: 992px) {
   .gj-cards { margin-top: 48px; }
   .gj-card { margin-bottom: 18svh; }
