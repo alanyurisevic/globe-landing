@@ -6,10 +6,12 @@ import { mountJourney } from "./engine/lifecycle.js";
 import { setupNav, setupForm } from "./ui/page.js";
 import { setupReveals } from "./ui/reveal.js";
 import { setupScrollHint } from "./ui/scroll-hint.js";
+import { setupProgress } from "./ui/progress.js";
 
 setupNav(document.querySelector(".gj-nav"));
 setupForm(document.querySelector(".gj-form"));
 setupScrollHint(document.querySelector(".gj-scroll-hint"));
+setupProgress(document.querySelector("[data-gj-root]"));
 
 gsap.registerPlugin(ScrollTrigger);
 // Phone toolbars resize the viewport while scrolling; don't re-measure for that.

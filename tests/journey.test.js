@@ -314,3 +314,20 @@ describe("scroll restore", () => {
     expect(scrollToRestore({ navType: "reload", currentY: 0, savedY: NaN })).toBeNull();
   });
 });
+
+import { progressState } from "../src/ui/progress.js";
+describe("scroll progress rail", () => {
+  const tops = [0, 900, 3000, 4000];
+  test("fraction runs 0 → 1 and clamps", () => {
+    expect(progressState({ scrollY: 0, maxScroll: 4000, viewport: 900, tops }).fraction).toBe(0);
+    expect(progressState({ scrollY: 2000, maxScroll: 4000, viewport: 900, tops }).fraction).toBe(0.5);
+    expect(progressState({ scrollY: 9999, maxScroll: 4000, viewport: 900, tops }).fraction).toBe(1);
+    expect(progressState({ scrollY: 0, maxScroll: 0, viewport: 900, tops }).fraction).toBe(0);
+  });
+  test("active chapter is the one under the middle of the screen", () => {
+    expect(progressState({ scrollY: 0, maxScroll: 4000, viewport: 900, tops }).active).toBe(0);
+    expect(progressState({ scrollY: 500, maxScroll: 4000, viewport: 900, tops }).active).toBe(1);
+    expect(progressState({ scrollY: 2600, maxScroll: 4000, viewport: 900, tops }).active).toBe(2);
+    expect(progressState({ scrollY: 4000, maxScroll: 4000, viewport: 900, tops }).active).toBe(3);
+  });
+});

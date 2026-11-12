@@ -137,6 +137,30 @@
   .gj-chapter[data-gj-side="center"] .gj-card:nth-child(even) { margin-left: auto; }
 }
 
+/* Scroll progress rail (ui/progress.js): right edge, vertically centred. */
+.gj-progress {
+  position: fixed; right: 20px; top: 50%; z-index: 5; width: 2px; height: min(200px, 30vh);
+  transform: translateY(-50%); background: rgba(255,255,255,.14); border-radius: 2px;
+  pointer-events: none; opacity: .85;
+}
+.gj-progress__fill {
+  position: absolute; inset: 0; border-radius: inherit; transform-origin: top; transform: scaleY(0);
+  background: linear-gradient(var(--gj-purple-light), var(--gj-yellow));
+}
+.gj-progress__dot {
+  position: absolute; left: 50%; top: calc(var(--at, 0) * 100%); width: 6px; height: 6px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: var(--gj-space); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4);
+  transition: background-color .3s, box-shadow .3s, width .3s, height .3s;
+}
+.gj-progress__dot[data-passed] { background: var(--gj-purple-light); box-shadow: none; }
+.gj-progress__dot[data-active] { width: 9px; height: 9px; background: var(--gj-yellow); box-shadow: 0 0 8px rgba(250,204,21,.7); }
+@media (max-width: 991px) {
+  .gj-progress { right: 8px; height: min(140px, 22vh); opacity: .7; }
+  .gj-progress__dot { width: 4px; height: 4px; }
+  .gj-progress__dot[data-active] { width: 6px; height: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .gj-progress__dot { transition: none; } }
+
 /* Scroll hint (ui/scroll-hint.js) */
 .gj-scroll-hint {
   position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: 15;
