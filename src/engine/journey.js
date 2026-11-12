@@ -256,7 +256,7 @@ export function createJourney(root, { gsap, ScrollTrigger, canvas, textureBase =
     if (s) {
       apply(s);
       pins?.update(still ? Math.min(1, s.pins) : s.pins, activeCity, time, still, camera);
-      arcs?.update(s.arcs);
+      arcs?.update(s.arcs, time, still);
       moon?.update(s.moon, time, still);
       debug.set({ t: t.toFixed(3), chapter: contract.chapters[activeChapter]?.id, camera: s.distance.toFixed(2), lat: s.lat.toFixed(1), lon: s.lon.toFixed(1) });
     }
