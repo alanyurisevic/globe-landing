@@ -31,9 +31,10 @@ Standalone page only; the Drupal module is out of scope for this pass.
 - [x] T6 One filled button style; no eyebrows; city cards carry no link. Probe: index.html read.
 - [x] T7 The impact chapter shows one figure, not a stat strip. Probe: copy-lint no copy-stat-strip.
 - [x] T8 A real logo mark; scroll hint kept (Alan restored it 2026-11-16, amber wheel); flare ghosts and hexagons kept but recoloured amber/sky (Alan restored them 2026-11-16). Probe: hero screenshot.
-- [x] T9 The Drupal module matches: time zone, photo (Media), crop and credit fields on `gj_city`; templates; engine synced; demo rebuilt. Probe: real Chrome on aisandbox2.ddev.site/globe-journey, 8 photos decode, h1 em, single stat, credit line. Config not exported, nothing committed.
+- [x] T9 The Drupal module matches: time zone, photo (Media), crop and credit fields on `gj_city`; templates; engine synced; demo rebuilt. Probe: real Chrome on aisandbox2.ddev.site/globe-journey, 8 photos decode, h1 em, single stat, credit line. Committed (aisandbox2 e03c83ec) and on Pantheon dev: local DB imported via `terminus drush … sql-cli` (dev refuses direct MySQL; `import:database` needs a public URL), files rsynced add-only, dev DB backup `aisandbox2_dev_2026-11-16T20-30-04_UTC_database.sql.gz` taken first. Probe: real Chrome on dev-aisandbox2.pantheonsite.io/globe-journey, 8/8 photos, h1 em, single stat, scroll hint.
 - [x] T10 Over 2000 px wide, text sits next to the globe (Alan, 2026-11-16: "too much empty space"). Gap at 2560: hero ~460 → ~60–100 px, arcs ~730 → ~250, impact ~760 → ~180; 1440 unchanged. Probe: real Chrome at 2560 (standalone + Drupal) computed rects; headless 1440 shot.
 - [ ] T11 Arcs chapter gap at 2560 under ~150 px. Open: needs the globe moved in that scene (engine framing), not offered yet as done.
+- [x] T12 On Drupal, the site header and the journey's own Meridian bar are both visible (Alan, 2026-11-16, chose "below Avoq, then sticks"). Bar = `.gj-nav--embedded` from new fields (`field_gj_brand`, `field_gj_nav_cta`, chapter `field_gj_nav_label`); nav CSS moved from page.css to journey.css. Probe: real Chrome on aisandbox2.ddev.site at 2560 (Avoq 64–136, bar 136–220; hides on scroll down, returns stuck at 64 on scroll up); headless 390 shot (logo + button readable). Local only, not committed or on dev.
 
 ### Learned
 

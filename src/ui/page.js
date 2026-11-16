@@ -13,8 +13,14 @@ export function navState(prev, y, lastY, { offset = 80, threshold = 6 } = {}) {
   return prev;
 }
 
-export function setupNav(nav) {
+/**
+ * offset: scroll position (px) up to which the nav always shows. A number, or a
+ * function read on each scroll (an embedded nav sticks only after the site's
+ * own header has scrolled away).
+ */
+export function setupNav(nav, { offset = 80 } = {}) {
   if (!nav) return;
+  const limit = typeof offset === "function" ? offset : () => offset;
   let state = "shown";
   let lastY = scrollY;
   let focused = false;
@@ -24,7 +30,7 @@ export function setupNav(nav) {
   };
   addEventListener("scroll", () => {
     const y = scrollY;
-    const next = navState(state, y, lastY);
+    const next = navState(state, y, lastY, { offset: limit() });
     // Move the reference point only once a movement counts, so slow scrolls still register.
     if (next !== state || Math.abs(y - lastY) > 6) lastY = y;
     state = next;

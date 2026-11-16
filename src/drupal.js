@@ -8,6 +8,7 @@ import { mountJourney } from "./engine/lifecycle.js";
 import { setupReveals } from "./ui/reveal.js";
 import { setupMorning } from "./ui/morning.js";
 import { setupScrollHint } from "./ui/scroll-hint.js";
+import { setupNav } from "./ui/page.js";
 import { setupProgress } from "./ui/progress.js";
 
 const EXPECTED_GSAP = "3.15.1";
@@ -35,6 +36,10 @@ const EXPECTED_GSAP = "3.15.1";
         setupReveals(gsap, { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
         setupMorning(root, root.querySelector(".gj-now"));
         setupScrollHint(root.querySelector(".gj-scroll-hint"));
+        // The journey's own bar sits under the site header; it may hide only once it has reached the top.
+        setupNav(root.querySelector(".gj-nav--embedded"), {
+          offset: () => root.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--drupal-displace-offset-top")) || 0) + 80,
+        });
         setupProgress(root);
         mounted.set(root, mountJourney(root, {
           gsap, ScrollTrigger,
