@@ -1,6 +1,6 @@
 // Branching arcs from one origin city: thin tubes lifted above the surface in
-// proportion to distance, drawn in over progress, purple at the base fading
-// to yellow at the tip. Each arc has a soft additive glow sleeve, light pulses
+// proportion to distance, drawn in over progress, sky blue at the base fading
+// to amber at the tip. Each arc has a soft additive glow sleeve, light pulses
 // that keep running outward once it is drawn, and a ripple that spreads across
 // the globe where it lands. A slower ripple marks the origin.
 import * as THREE from "three";

@@ -2,6 +2,7 @@
 // At the sun sits a soft starburst and a thin horizontal (anamorphic) streak;
 // ghost discs and one hexagon run along the line from the sun through the
 // centre of the screen, the way reflections inside a real lens line up.
+// Colours follow the page palette (amber, sky, sun white); no violet.
 // Its strength follows how visible the sun is (fades behind the Earth and as
 // the sun leaves the frame), so the overlay never flares over a hidden sun.
 import * as THREE from "three";
@@ -64,11 +65,11 @@ const streakTexture = () => canvasTexture(256, (g, s) => {
 
 // Ghosts: t is the position along sun → centre (1 = screen centre, >1 beyond it).
 const GHOSTS = [
-  { t: 0.35, size: 0.05, color: "#FACC15", opacity: 0.22, tex: "disc" },
-  { t: 0.62, size: 0.11, color: "#A78BFA", opacity: 0.14, tex: "hex" },
+  { t: 0.35, size: 0.05, color: "#F5B14C", opacity: 0.22, tex: "disc" },
+  { t: 0.62, size: 0.11, color: "#9CC8FF", opacity: 0.14, tex: "hex" },
   { t: 0.9, size: 0.035, color: "#FFF6D6", opacity: 0.3, tex: "disc" },
-  { t: 1.25, size: 0.16, color: "#7C3AED", opacity: 0.1, tex: "disc" },
-  { t: 1.55, size: 0.07, color: "#FACC15", opacity: 0.16, tex: "hex" },
+  { t: 1.25, size: 0.16, color: "#7DB7FF", opacity: 0.1, tex: "disc" },
+  { t: 1.55, size: 0.07, color: "#F5B14C", opacity: 0.16, tex: "hex" },
   { t: 1.9, size: 0.24, color: "#7DB7FF", opacity: 0.07, tex: "disc" },
 ];
 
@@ -86,7 +87,7 @@ export function createFlare() {
     return s;
   };
   const burst = sprite("burst", "#FFF6D6", 0.8);
-  const streak = sprite("streak", "#C4B5FD", 0.35);
+  const streak = sprite("streak", "#FFD9A0", 0.3);
   const ghosts = GHOSTS.map((g) => ({ ...g, s: sprite(g.tex, g.color, g.opacity) }));
   const ndc = new THREE.Vector3();
   let aspect = 1;

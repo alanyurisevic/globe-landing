@@ -43,7 +43,7 @@ const fragment = /* glsl */ `
 export function createAtmosphere({ colors, radius = 1.035 }) {
   const uniforms = {
     uColor: { value: new THREE.Color(colors.atmosphere) },
-    uSunColor: { value: new THREE.Color(colors.yellow) },
+    uSunColor: { value: new THREE.Color(colors.amber) },
     uSunDir: { value: new THREE.Vector3(1, 0, 0) },
     uOpacity: { value: 0 },
     uRadius: { value: radius },

@@ -19,6 +19,27 @@ Alan scrolls the hero on his phone and it feels like a premium product site, not
 
 The claims are the plan's definition of done, D1–D11, in `PLANS/globe-journey.md` (each names its check). They are not copied here so the two can't drift.
 
+### Taste pass (Alan, 2026-11-16: "ok, let's implement all", the 8 changes from the taste-skill review)
+
+Standalone page only; the Drupal module is out of scope for this pass.
+
+- [x] T1 No violet in the page's design. Probe: `grep -ri "purple\|7C3AED\|A78BFA\|C4B5FD" src index.html` is empty. (grep, 2026-11-16)
+- [x] T2 Every city card shows a photograph that renders, credited in the footer. Probe: real Chrome + shoot.mjs tiles at 2560/1440/390.
+- [x] T3 The hero h1 names the service and a fact. Probe: copy-lint 0 FAIL 0 WARN.
+- [x] T4 Each city card shows its true local time (the hero morning line was removed by Alan, 2026-11-16). Probe: `bun test` morning cases; faked clock in Chrome lists London, Lagos, Nairobi.
+- [x] T5 Fonts are Newsreader + Hanken Grotesk and load. Probe: `document.fonts` loaded list.
+- [x] T6 One filled button style; no eyebrows; city cards carry no link. Probe: index.html read.
+- [x] T7 The impact chapter shows one figure, not a stat strip. Probe: copy-lint no copy-stat-strip.
+- [x] T8 A real logo mark; scroll hint kept (Alan restored it 2026-11-16, amber wheel); flare ghosts and hexagons kept but recoloured amber/sky (Alan restored them 2026-11-16). Probe: hero screenshot.
+- [x] T9 The Drupal module matches: time zone, photo (Media), crop and credit fields on `gj_city`; templates; engine synced; demo rebuilt. Probe: real Chrome on aisandbox2.ddev.site/globe-journey, 8 photos decode, h1 em, single stat, credit line. Config not exported, nothing committed.
+- [x] T10 Over 2000 px wide, text sits next to the globe (Alan, 2026-11-16: "too much empty space"). Gap at 2560: hero ~460 → ~60–100 px, arcs ~730 → ~250, impact ~760 → ~180; 1440 unchanged. Probe: real Chrome at 2560 (standalone + Drupal) computed rects; headless 1440 shot.
+- [ ] T11 Arcs chapter gap at 2560 under ~150 px. Open: needs the globe moved in that scene (engine framing), not offered yet as done.
+
+### Learned
+
+- The globe is framed as a share of the viewport while the copy was pinned to a fixed gutter, so any width past the design width opens a gap. Wide-screen layout lives in `--gj-wide` + the ≥ 1900 px type step (DESIGN-MAP, "Very wide").
+- Same-specificity media rules later in `journey.css` override earlier ones: a wide-screen override has to sit after its base rule.
+
 ## Anti-claims
 
 - No code, copy, layout or images from the reference page or any other site.
@@ -26,4 +47,6 @@ The claims are the plan's definition of done, D1–D11, in `PLANS/globe-journey.
 
 ## Decisions
 
-See the plan's Decisions table (D-1 to D-20).
+See the plan's Decisions table (D-1 to D-20; D-12 revised 2026-11-16 for the taste pass).
+
+- 2026-11-16: wide screens close the gap with layout (centred content area, bigger type), not by moving the globe, to keep the dawn framing approved at Checkpoint A.

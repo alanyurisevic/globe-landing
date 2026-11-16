@@ -6,6 +6,7 @@ import { gzipSync } from "node:zlib";
 const dist = join(import.meta.dir, "..", "dist", "assets");
 let js = 0;
 for (const f of readdirSync(dist)) {
+  if (statSync(join(dist, f)).isDirectory()) continue; // e.g. assets/img (photos), not JS/CSS
   const buf = readFileSync(join(dist, f));
   const gz = gzipSync(buf).length;
   if (f.endsWith(".js")) js += gz;

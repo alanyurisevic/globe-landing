@@ -87,6 +87,21 @@ ${outs}
 
 Clouds are generated procedurally in the shader (no cloud texture).
 
+## City photographs (Wikimedia Commons, stand-ins)
+
+Stand-ins until the client supplies its own photographs of each city team at work. Files in \`public/assets/img/\`, fetched and resized by the taste skill (\`photos.mjs\`) on 2026-11-16.
+
+| City | Author | Licence | Source |
+|---|---|---|---|
+| Mexico City | Juan Carlos Fonseca Mata | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Metro_de_la_Ciudad_de_M%C3%A9xico_23_07.jpg |
+| Toronto | Transportfan70 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:TTC_streetcar_Lake_Shore_Blvd.jpg |
+| New York | Fixomatic | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Snow_on_a_stoop.JPG |
+| London | Au Morandarte | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:London_Underground_C_Stock_5516_on_District_Line,_Ealing_Common_(13953435968).jpg |
+| Lagos | Yellowcrunchy | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Balogun_Market,_Lagos_Island.jpg |
+| Nairobi | Victor Njue | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nairobi_Kenya_Transport_Bicycle_Matatu_Rainy_day.jpg |
+| Dubai | Phil6007 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Abras_in_Dubai_Creek!.jpg |
+| Mumbai | Everhard van Eimeren | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mumbai_Suburban_Railway_passengers_hanging_off_doors_Mumbai_India_17Aug2006.jpg |
+
 ## Open-source dependencies
 
 | Package | Licence |
@@ -94,8 +109,8 @@ Clouds are generated procedurally in the shader (no cloud texture).
 | three | MIT |
 | gsap | GSAP Standard 'no charge' license (https://gsap.com/standard-license), free incl. commercial use |
 | vite | MIT |
-| @fontsource/space-grotesk | SIL OFL 1.1 (font) / MIT (package) |
-| @fontsource/inter | SIL OFL 1.1 (font) / MIT (package) |
+| @fontsource/newsreader | SIL OFL 1.1 (font) / MIT (package) |
+| @fontsource/hanken-grotesk | SIL OFL 1.1 (font) / MIT (package) |
 `);
   console.log("CREDITS.md written");
 }

@@ -1,5 +1,5 @@
 // A thin scroll-progress rail on the right edge: a track that fills as the page
-// scrolls, with one dot per chapter that turns yellow when that chapter is
+// scrolls, with one dot per chapter that turns amber when that chapter is
 // the one on screen. Built from the chapters in the DOM, so editors never
 // touch it. Decorative only (aria-hidden): the headings carry the structure.
 

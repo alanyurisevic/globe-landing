@@ -30,7 +30,7 @@
 - Plain JavaScript ES modules + three.js (bundled ESM) + GSAP **3.15.1** + ScrollTrigger, built with Vite, run with **bun** (never npm/npx)
 - Textures from NASA public-domain sources only, credited on the page
 - Must drop into Drupal 11 (aisandbox2, Bootstrap 5 subtheme, ddev in WSL) without a rewrite
-- Text is white; accents purple and yellow (tokens in `DESIGN-MAP.md`)
+- Text is white; accents dawn amber and atmosphere blue (tokens in `DESIGN-MAP.md`; was purple and yellow until the 2026-11-16 taste pass)
 - Verification in real Chrome via Interceptor, never Playwright
 
 **Interacts with:**
@@ -175,7 +175,7 @@ The red team called the first estimate optimistic, and it was. Revised AI-paced 
 | D-9 | Tiers | `high` (≥ 992 px and ≥ 6 cores: DPR cap 1.75, clouds, blur on cards); `low` (everything else: DPR cap 1.25, low textures, no clouds, no `backdrop-filter`). A 2 s fps probe can drop `high`→`low` (median < 45 fps); phones start on `low`, never probed down from `high` | Three tiers | Two tiers are enough to test |
 | D-10 | Fallbacks | No WebGL → still WebP of the dawn hero rendered from the engine at build time; no JS → all content readable; reduced motion → per-chapter scenes swap with no travel, and parallax, twinkle, pin pulse and counters stop | Ignore | D8 |
 | D-11 | Mobile layout | ≤ 991 px: globe centred behind text, stronger scrim; ≥ 992 px: text column left (max 520 px), globe right | Same layout scaled | Alan's usual 991/992 cut |
-| D-12 | Colours and type | `DESIGN-MAP.md`: white text; purple and yellow accents; small text never purple; errors use their own colour plus an icon and text. Fonts: Space Grotesk + Inter from `@fontsource` (OFL), `font-display: swap`, preloaded | Avoq Typekit fonts | Placeholder brand; licence-clean |
+| D-12 | Colours and type | `DESIGN-MAP.md`: white text; dawn amber and atmosphere-blue accents taken from the scene, no violet; errors use their own colour plus an icon and text. Fonts: Newsreader + Hanken Grotesk from `@fontsource` (OFL), `font-display: swap`. Revised 2026-11-16 by Alan (taste-skill pass; was purple + yellow, Space Grotesk + Inter) | Avoq Typekit fonts | Placeholder brand; licence-clean |
 | D-13 | Case cards | Plain HTML in the chapter column; the city element is both card and pin data | Cards projected onto pins | Simple, accessible, readable on phones |
 | D-14 | Drupal structure | `globe_journey` (seed, moon on/off, credit text, `field_gj_chapters`) → `gj_chapter` (ID, eyebrow, heading [required], body, up to 2 CTA links, preset [required], arc origin city ID) → nested `gj_city` (city ID, name, lat [-90..90], lon [-180..180], card title, card text) and `gj_stat` (value, suffix, label). Nav is a Drupal menu, footer is the theme's footer region, the contact form is a link to a contact page | Theme-only templates; Layout Builder | Every word inside the journey is a field; nav/footer follow Alan's "menus, not paragraphs" rule |
 | D-15 | Shared engine | Source in `~/code/globe-landing/src`; Vite builds `dist/globe-journey.js` (GSAP bundled) and `dist/drupal/globe-journey.js` (GSAP external via `window.gsap`/`window.ScrollTrigger`); `scripts/sync-drupal.ts` copies the Drupal file into the module | Duplicate source in Drupal | One engine, no drift |

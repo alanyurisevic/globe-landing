@@ -331,3 +331,35 @@ describe("scroll progress rail", () => {
     expect(progressState({ scrollY: 4000, maxScroll: 4000, viewport: 900, tops }).active).toBe(3);
   });
 });
+
+import { localTime, isMorning, mornings, morningLine } from "../src/ui/morning.js";
+describe("morning readout", () => {
+  const cities = [
+    { name: "Mexico City", tz: "America/Mexico_City" },
+    { name: "London", tz: "Europe/London" },
+    { name: "Lagos", tz: "Africa/Lagos" },
+    { name: "Nairobi", tz: "Africa/Nairobi" },
+    { name: "Mumbai", tz: "Asia/Kolkata" },
+  ];
+  test("reads each city's local time from its time zone", () => {
+    const d = new Date("2026-11-16T06:30:00Z");
+    expect(localTime(d, "Europe/London").label).toBe("06:30");
+    expect(localTime(d, "Africa/Nairobi").label).toBe("09:30");
+    expect(localTime(d, "Asia/Kolkata").label).toBe("12:00");
+    expect(localTime(new Date("2026-11-16T23:59:00Z"), "Europe/London").label).toBe("23:59");
+  });
+  test("morning is 05:00 up to 11:00", () => {
+    expect([4, 5, 10, 11].map(isMorning)).toEqual([false, true, true, false]);
+  });
+  test("lists the cities where it is morning, earliest first", () => {
+    const r = mornings(cities, new Date("2026-11-16T06:30:00Z"));
+    expect(r.now.map((c) => c.name)).toEqual(["London", "Lagos", "Nairobi"]);
+    expect(morningLine(r)).toBe("Morning now in");
+  });
+  test("with no morning anywhere, names where it comes next", () => {
+    const r = mornings(cities, new Date("2026-11-16T21:00:00Z")); // Mumbai 02:30, Nairobi 00:00
+    expect(r.now).toEqual([]);
+    expect(r.next.name).toBe("Mumbai");
+    expect(morningLine(r)).toBe("Morning reaches Mumbai in about 3 hours");
+  });
+});

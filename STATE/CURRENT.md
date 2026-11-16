@@ -1,6 +1,6 @@
 # Current State — Globe Journey
 
-*Last updated: 2026-11-11 by Aria*
+*Last updated: 2026-11-16 by Aria*
 
 ## Where we are
 
@@ -13,7 +13,7 @@ Steps 0–8 built. The Drupal module `globe_journey` is installed in aisandbox2 
 ## Recent decisions
 
 - No Figma for now; DESIGN-MAP.md is the design source (2026-11-11)
-- Placeholder brand "Meridian Outreach"; white text, purple + yellow accents (2026-11-11)
+- Placeholder brand "Meridian Outreach"; white text, dawn amber + atmosphere blue accents (2026-11-16; was purple + yellow)
 - Checkpoint A approved on desktop; phones checked only once the site is on dev (2026-11-11)
 
 ## Flagged (went with the default; review in a batch)
@@ -67,3 +67,15 @@ Steps 0–8 built. The Drupal module `globe_journey` is installed in aisandbox2 
 ## Next session: pick up here
 
 Get Alan's Checkpoint B verdict on desktop. Then Step 7 (resilience, performance, fallbacks).
+
+## Taste-skill pass (Alan: "implement all", 2026-11-16)
+
+Standalone page only. **The Drupal module and its templates were not touched**; they still carry the old copy, eyebrows, four stats and no city photos, and they need a `gj_city` image field + time zone before they can match. The shared CSS keeps `.gj-eyebrow`, `.gj-btn--secondary` and the four-stat grid so the Drupal page doesn't break when the engine is next synced.
+
+- **Palette:** purple removed everywhere (buttons, arcs, pins, progress rail, logo, flare streak). Dawn amber `#F5B14C` + atmosphere blue `#9CC8FF`, taken from the scene.
+- **Type:** Newsreader + Hanken Grotesk (dealt by the taste skill for a service page), replacing Space Grotesk + Inter.
+- **Copy:** hero h1 now names the service and a fact ("Public campaigns run by locals, in 64 languages."); eyebrows dropped; one filled button style; most chapter CTAs removed; city-card "Plan something similar" links removed; contact h2 and button rewritten; footer no longer says "placeholder agency" (the meta description still does).
+- **Photos:** one Wikimedia Commons stand-in per city card, credited in the footer and CREDITS.md. Toronto, New York and Nairobi first picks were rejected (readable shop sign, 1970s archive frame with children, large brand logo). Nairobi is cropped low to keep a phone-number sign and a product box out of frame.
+- **Morning readout:** `src/ui/morning.js` + `data-gj-tz` on each city; each card shows its city's live local time. The hero line ("Morning now in … / Morning reaches …") was removed at Alan's request the same day (felt random); the code still supports it if a `.gj-now` element is present. Note: from about 17:00 to 23:30 UTC no city is in its morning, so the hero shows the "Morning reaches …" form during North American afternoons. Not tied to the 3D terminator (the dawn framing was approved at Checkpoint A; moving the sun with the clock would change it).
+- **Impact:** one figure (2.4M) set large with its sentence; the 38/64/2.4M/24h strip is gone.
+- **Clichés:** lens-flare ghost discs and hexagons removed, then restored in amber and sky at Alan's request the same day; scroll-hint mouse removed, then put back on both pages at Alan's request the same day (amber wheel); new logo mark, a dark globe with dawn on its edge.

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meridian Outreach — Every morning, somewhere</title>
-  <meta name="description" content="Meridian Outreach is a placeholder global outreach agency. This page is a 3D design study.">
+  <title>Meridian Outreach — public campaigns run by locals</title>
+  <meta name="description" content="Meridian Outreach (a fictional agency for a 3D design study) runs public campaigns through local teams, in 64 languages.">
   <meta name="theme-color" content="#05060D">
 </head>
 <body>
@@ -13,7 +13,18 @@
   <div class="gj-fallback" aria-hidden="true"></div>
 
   <header class="gj-nav">
-    <a class="gj-logo" href="#top">Meridian</a>
+    <a class="gj-logo" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="gj-logo-sea" cx="62%" cy="64%" r="70%"><stop offset="0" stop-color="#1B3A6B"/><stop offset="1" stop-color="#05060D"/></radialGradient>
+        </defs>
+        <circle cx="12" cy="12" r="10" fill="url(#gj-logo-sea)"/>
+        <path d="M2 12A10 10 0 0 1 12 2" fill="none" stroke="#F5B14C" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="4.9" cy="4.9" r="3.2" fill="#F5B14C" opacity=".35"/>
+        <circle cx="4.9" cy="4.9" r="1.9" fill="#FFF6D6"/>
+      </svg>
+      Meridian
+    </a>
     <nav aria-label="Main">
       <ul class="gj-nav__links">
         <li><a href="#where">Where we work</a></li>
@@ -21,18 +32,17 @@
         <li><a href="#impact">Impact</a></li>
       </ul>
     </nav>
-    <a class="gj-btn gj-btn--primary gj-btn--sm" href="#contact">Start a project</a>
+    <a class="gj-btn gj-btn--primary gj-btn--sm" href="#contact">Plan a campaign</a>
   </header>
 
   <main id="main" class="gj-journey" data-gj-root data-gj-version="1" data-gj-seed="7" data-gj-moon="true">
     <section id="top" class="gj-chapter gj-chapter--hero" data-gj-chapter data-gj-id="dawn" data-gj-preset="dawn" data-gj-side="right" aria-labelledby="h-dawn">
       <div class="gj-chapter__inner">
         <div class="gj-copy">
-          <p class="gj-eyebrow">Global outreach agency</p>
-          <h1 class="gj-h1" id="h-dawn">Every morning, somewhere, someone hears you.</h1>
-          <p class="gj-lede">We carry your story across borders, languages and time zones, so the right people hear it at the right hour of their day.</p>
+          <h1 class="gj-h1" id="h-dawn">Public campaigns run by locals, in <em>64 languages</em>.</h1>
+          <p class="gj-lede">We plan health, civic and community campaigns for public bodies, charities and brands, then hand each city to a team that lives there.</p>
           <div class="gj-actions">
-            <a class="gj-btn gj-btn--secondary" href="#contact">Plan a campaign</a>
+            <a class="gj-btn gj-btn--primary" href="#contact">Plan a campaign</a>
             <a class="gj-btn gj-btn--ghost" href="#where">See where we work</a>
           </div>
         </div>
@@ -42,62 +52,57 @@
     <section id="where" class="gj-chapter gj-chapter--flow" data-gj-chapter data-gj-id="where" data-gj-preset="region" data-gj-side="center" aria-labelledby="h-where">
       <div class="gj-chapter__inner">
         <div class="gj-copy">
-          <p class="gj-eyebrow">Where we work</p>
-          <h2 class="gj-h2" id="h-where">Local teams, from Toronto to Mumbai.</h2>
+          <h2 class="gj-h2" id="h-where">Local teams, from Mexico City to Mumbai.</h2>
           <p class="gj-lede">Every campaign is run by people who live where it lands. They know the slang, the holidays and which radio show everyone's aunt listens to.</p>
-          <div class="gj-actions">
-            <a class="gj-btn gj-btn--secondary" href="#contact">Plan a campaign</a>
-            <a class="gj-btn gj-btn--ghost" href="#spread">How it works</a>
-          </div>
         </div>
         <ul class="gj-cards" role="list">
-          <li class="gj-card" data-gj-city data-gj-city-id="mexico-city" data-gj-city-name="Mexico City" data-gj-lat="19.43" data-gj-lon="-99.13">
-            <p class="gj-card__place">Mexico City</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="mexico-city" data-gj-city-name="Mexico City" data-gj-lat="19.43" data-gj-lon="-99.13" data-gj-tz="America/Mexico_City">
+            <img class="gj-card__photo" style="--pos: 50% 45%" src="/assets/img/photo-f84580548-960.webp" srcset="/assets/img/photo-f84580548-500.webp 500w, /assets/img/photo-f84580548-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="722" alt="An orange metro train pulling into an underground platform" loading="lazy" decoding="async" data-source="stand-in" data-subject="Mexico City metro">
+            <p class="gj-card__place"><strong>Mexico City</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">A vaccine reminder that rode the metro</h3>
             <p class="gj-card__text">Station announcements, street murals and a jingle half the city ended up humming.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="toronto" data-gj-city-name="Toronto" data-gj-lat="43.65" data-gj-lon="-79.38">
-            <p class="gj-card__place">Toronto</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="toronto" data-gj-city-name="Toronto" data-gj-lat="43.65" data-gj-lon="-79.38" data-gj-tz="America/Toronto">
+            <img class="gj-card__photo" style="--pos: 30% 60%" src="/assets/img/photo-f175529258-960.webp" srcset="/assets/img/photo-f175529258-500.webp 500w, /assets/img/photo-f175529258-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="662" alt="A red and white streetcar on a sunny city street" loading="lazy" decoding="async" data-source="stand-in" data-subject="Toronto street">
+            <p class="gj-card__place"><strong>Toronto</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">A census push in 180 languages</h3>
             <p class="gj-card__text">Community radio hosts and corner-store posters for the neighbourhoods surveys usually miss.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="new-york" data-gj-city-name="New York" data-gj-lat="40.71" data-gj-lon="-74.01">
-            <p class="gj-card__place">New York</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="new-york" data-gj-city-name="New York" data-gj-lat="40.71" data-gj-lon="-74.01" data-gj-tz="America/New_York">
+            <img class="gj-card__photo" style="--pos: 50% 60%" src="/assets/img/photo-f38777346-960.webp" srcset="/assets/img/photo-f38777346-500.webp 500w, /assets/img/photo-f38777346-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="960" alt="Snow drifted over the steps of a brownstone stoop" loading="lazy" decoding="async" data-source="stand-in" data-subject="New York stoop">
+            <p class="gj-card__place"><strong>New York</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">Tenant rights, told on the stoop</h3>
             <p class="gj-card__text">Block captains in five boroughs, each with a one-page guide in their building's languages.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="london" data-gj-city-name="London" data-gj-lat="51.51" data-gj-lon="-0.13">
-            <p class="gj-card__place">London</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="london" data-gj-city-name="London" data-gj-lat="51.51" data-gj-lon="-0.13" data-gj-tz="Europe/London">
+            <img class="gj-card__photo" style="--pos: 45% 60%" src="/assets/img/photo-f34085255-960.webp" srcset="/assets/img/photo-f34085255-500.webp 500w, /assets/img/photo-f34085255-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="722" alt="A red underground train at a rainy outdoor platform" loading="lazy" decoding="async" data-source="stand-in" data-subject="London transit">
+            <p class="gj-card__place"><strong>London</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">A transit launch in nine languages</h3>
             <p class="gj-card__text">Posters, podcasts and station staff briefed in every language spoken on the line.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="lagos" data-gj-city-name="Lagos" data-gj-lat="6.52" data-gj-lon="3.38">
-            <p class="gj-card__place">Lagos</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="lagos" data-gj-city-name="Lagos" data-gj-lat="6.52" data-gj-lon="3.38" data-gj-tz="Africa/Lagos">
+            <img class="gj-card__photo" style="--pos: 50% 50%" src="/assets/img/photo-f63542538-960.webp" srcset="/assets/img/photo-f63542538-500.webp 500w, /assets/img/photo-f63542538-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="540" alt="A crowded street market seen from above, with umbrellas and clothing stalls" loading="lazy" decoding="async" data-source="stand-in" data-subject="Lagos market">
+            <p class="gj-card__place"><strong>Lagos</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">A savings app, told through market traders</h3>
             <p class="gj-card__text">Twelve traders, twelve short films, one very busy Saturday morning.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="nairobi" data-gj-city-name="Nairobi" data-gj-lat="-1.29" data-gj-lon="36.82">
-            <p class="gj-card__place">Nairobi</p>
-            <h3 class="gj-card__title">Clinic hours that people actually heard</h3>
+          <li class="gj-card" data-gj-city data-gj-city-id="nairobi" data-gj-city-name="Nairobi" data-gj-lat="-1.29" data-gj-lon="36.82" data-gj-tz="Africa/Nairobi">
+            <img class="gj-card__photo" style="--pos: 50% 82%" src="/assets/img/photo-f88133148-960.webp" srcset="/assets/img/photo-f88133148-500.webp 500w, /assets/img/photo-f88133148-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="1706" alt="A man cycling down a wet market street with a crate on his bike" loading="lazy" decoding="async" data-source="stand-in" data-subject="Nairobi street">
+            <p class="gj-card__place"><strong>Nairobi</strong> <time data-gj-local-time></time></p>
+            <h3 class="gj-card__title">Clinic hours that finally got through</h3>
             <p class="gj-card__text">SMS, matatu radio and church notice boards, timed to the morning commute.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="dubai" data-gj-city-name="Dubai" data-gj-lat="25.2" data-gj-lon="55.27">
-            <p class="gj-card__place">Dubai</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="dubai" data-gj-city-name="Dubai" data-gj-lat="25.2" data-gj-lon="55.27" data-gj-tz="Asia/Dubai">
+            <img class="gj-card__photo" style="--pos: 50% 45%" src="/assets/img/photo-f68459354-960.webp" srcset="/assets/img/photo-f68459354-500.webp 500w, /assets/img/photo-f68459354-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="640" alt="Wooden ferry boats moored on a creek at sunset" loading="lazy" decoding="async" data-source="stand-in" data-subject="Dubai creek">
+            <p class="gj-card__place"><strong>Dubai</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">One festival, forty nationalities</h3>
             <p class="gj-card__text">A single message, adapted for the twenty communities that make up the crowd.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
-          <li class="gj-card" data-gj-city data-gj-city-id="mumbai" data-gj-city-name="Mumbai" data-gj-lat="19.08" data-gj-lon="72.88">
-            <p class="gj-card__place">Mumbai</p>
+          <li class="gj-card" data-gj-city data-gj-city-id="mumbai" data-gj-city-name="Mumbai" data-gj-lat="19.08" data-gj-lon="72.88" data-gj-tz="Asia/Kolkata">
+            <img class="gj-card__photo" style="--pos: 50% 50%" src="/assets/img/photo-f196576918-960.webp" srcset="/assets/img/photo-f196576918-500.webp 500w, /assets/img/photo-f196576918-960.webp 960w" sizes="(max-width: 991px) 92vw, 380px" width="960" height="640" alt="A suburban train with passengers standing in its open doors" loading="lazy" decoding="async" data-source="stand-in" data-subject="Mumbai train">
+            <p class="gj-card__place"><strong>Mumbai</strong> <time data-gj-local-time></time></p>
             <h3 class="gj-card__title">A library card drive on the local trains</h3>
             <p class="gj-card__text">Sign-ups doubled in six weeks, mostly between Dadar and Andheri.</p>
-            <a class="gj-card__link" href="#contact">Plan something similar<span aria-hidden="true"> →</span></a>
           </li>
         </ul>
       </div>
@@ -106,17 +111,15 @@
     <section id="spread" class="gj-chapter" data-gj-chapter data-gj-id="spread" data-gj-preset="arcs" data-gj-side="left" data-gj-arc-origin="london" aria-labelledby="h-spread">
       <div class="gj-chapter__inner">
         <div class="gj-copy">
-          <p class="gj-eyebrow">How it spreads</p>
           <h2 class="gj-h2" id="h-spread">One idea, told a hundred ways.</h2>
           <p class="gj-lede">We start with one clear message, then hand it to the people who can say it best in each place. It travels further because it never sounds imported.</p>
           <ol class="gj-steps">
             <li><strong>Listen.</strong> Two weeks on the ground before we write a word.</li>
-            <li><strong>Adapt.</strong> Local writers rework the idea, not just the language.</li>
+            <li><strong>Adapt.</strong> Local writers rework the idea itself, along with the language.</li>
             <li><strong>Launch together.</strong> Every city goes live the same morning.</li>
           </ol>
           <div class="gj-actions">
-            <a class="gj-btn gj-btn--secondary" href="#contact">Start with a listening trip</a>
-            <a class="gj-btn gj-btn--ghost" href="#impact">See the results</a>
+            <a class="gj-btn gj-btn--primary" href="#contact">Plan a campaign</a>
           </div>
         </div>
       </div>
@@ -125,30 +128,13 @@
     <section id="impact" class="gj-chapter" data-gj-chapter data-gj-id="impact" data-gj-preset="night" data-gj-side="right" aria-labelledby="h-impact">
       <div class="gj-chapter__inner">
         <div class="gj-copy">
-          <p class="gj-eyebrow">Impact</p>
           <h2 class="gj-h2" id="h-impact">While one city sleeps, another is listening.</h2>
-          <dl class="gj-stats">
-            <div class="gj-stat" data-gj-stat data-gj-value="38" data-gj-suffix="">
-              <dt>Countries reached last year</dt>
-              <dd data-gj-stat-number>38</dd>
-            </div>
-            <div class="gj-stat" data-gj-stat data-gj-value="64" data-gj-suffix="">
-              <dt>Languages we work in</dt>
-              <dd data-gj-stat-number>64</dd>
-            </div>
+          <dl class="gj-stats gj-stats--one">
             <div class="gj-stat" data-gj-stat data-gj-value="2.4" data-gj-suffix="M">
-              <dt>People who took action</dt>
+              <dt>people acted on our campaigns in 38 countries last year.</dt>
               <dd data-gj-stat-number>2.4M</dd>
             </div>
-            <div class="gj-stat" data-gj-stat data-gj-value="24" data-gj-suffix="h">
-              <dt>Every campaign, around the clock</dt>
-              <dd data-gj-stat-number>24h</dd>
-            </div>
           </dl>
-          <div class="gj-actions">
-            <a class="gj-btn gj-btn--secondary" href="#contact">Put us to work</a>
-            <a class="gj-btn gj-btn--ghost" href="#where">Where we work</a>
-          </div>
         </div>
       </div>
     </section>
@@ -156,9 +142,8 @@
     <section id="contact" class="gj-chapter gj-chapter--flow" data-gj-chapter data-gj-id="contact" data-gj-preset="moon" data-gj-side="left" aria-labelledby="h-contact">
       <div class="gj-chapter__inner">
         <div class="gj-copy">
-          <p class="gj-eyebrow">Start a project</p>
-          <h2 class="gj-h2" id="h-contact">Your story, further.</h2>
-          <p class="gj-lede">Tell us who you need to reach and where. We'll come back within two working days with a first plan.</p>
+          <h2 class="gj-h2" id="h-contact">Tell us who you need to reach.</h2>
+          <p class="gj-lede">Name the people and the places. We'll reply within two working days with a first plan.</p>
           <form class="gj-form" novalidate data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
             <div class="gj-field">
               <label for="f-name">Your name</label>
@@ -171,10 +156,10 @@
               <p class="gj-field__error" id="f-email-err" hidden>Please enter an email address we can reply to.</p>
             </div>
             <div class="gj-field">
-              <label for="f-where">Where do you want to be heard?</label>
+              <label for="f-where">Who and where do you need to reach?</label>
               <textarea id="f-where" name="where" rows="3"></textarea>
             </div>
-            <button class="gj-btn gj-btn--secondary" type="submit">Send</button>
+            <button class="gj-btn gj-btn--primary" type="submit">Send the brief</button>
             <p class="gj-form__note" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -185,8 +170,8 @@
   <div class="gj-scroll-hint" aria-hidden="true"><span class="gj-scroll-hint__mouse"></span>Scroll</div>
 
   <footer class="gj-footer">
-    <p class="gj-footer__brand">Meridian Outreach <span>· a placeholder agency for a 3D design study</span></p>
-    <p class="gj-footer__credit">Earth and Moon imagery: NASA Visible Earth, NASA Black Marble, NASA SVS.</p>
+    <p class="gj-footer__brand">Meridian Outreach</p>
+    <p class="gj-footer__credit">Earth and Moon imagery: NASA Visible Earth, NASA Black Marble, NASA SVS. City photographs via Wikimedia Commons (CC BY, CC BY-SA): <a href="https://commons.wikimedia.org/wiki/File:Metro_de_la_Ciudad_de_M%C3%A9xico_23_07.jpg">Juan Carlos Fonseca Mata</a>, <a href="https://commons.wikimedia.org/wiki/File:TTC_streetcar_Lake_Shore_Blvd.jpg">Transportfan70</a>, <a href="https://commons.wikimedia.org/wiki/File:Snow_on_a_stoop.JPG">Fixomatic</a>, <a href="https://commons.wikimedia.org/wiki/File:London_Underground_C_Stock_5516_on_District_Line,_Ealing_Common_(13953435968).jpg">Au Morandarte</a>, <a href="https://commons.wikimedia.org/wiki/File:Balogun_Market,_Lagos_Island.jpg">Yellowcrunchy</a>, <a href="https://commons.wikimedia.org/wiki/File:Nairobi_Kenya_Transport_Bicycle_Matatu_Rainy_day.jpg">Victor Njue</a>, <a href="https://commons.wikimedia.org/wiki/File:Abras_in_Dubai_Creek!.jpg">Phil6007</a>, <a href="https://commons.wikimedia.org/wiki/File:Mumbai_Suburban_Railway_passengers_hanging_off_doors_Mumbai_India_17Aug2006.jpg">Everhard van Eimeren</a>.</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

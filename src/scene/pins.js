@@ -46,8 +46,8 @@ export function createPins({ cities, colors }) {
   group.name = "pins";
   const maps = { core: coreTexture(), glow: glowTexture(), ring: ringTexture() };
   const idleCore = new THREE.Color("#F5F3FF");
-  const idleGlow = new THREE.Color("#C4B5FD");
-  const active = new THREE.Color(colors.yellow);
+  const idleGlow = new THREE.Color("#BFD8FF");
+  const active = new THREE.Color(colors.amber);
 
   const sprite = (map, blending) => {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, blending }));
@@ -75,7 +75,7 @@ export function createPins({ cities, colors }) {
   return {
     group,
     pins,
-    /** progress 0..1 raises the pins in order; activeId glows yellow; time drives the pulse. */
+    /** progress 0..1 raises the pins in order; activeId glows amber; time drives the pulse. */
     update(progress, activeId, time, still, camera) {
       group.updateWorldMatrix(true, false);
       centre.setFromMatrixPosition(group.matrixWorld);

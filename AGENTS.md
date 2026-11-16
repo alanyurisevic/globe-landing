@@ -12,7 +12,7 @@ A scroll-driven 3D Earth landing page ("one day around the world") for a placeho
 2. **One canvas, one camera, one master timeline** (D-2, D-3). No per-section canvases or triggers.
 3. **Presets, not free camera keyframes** (D-5). Unknown preset → `orbit` + warning.
 4. **One engine source** in `src/`; Drupal gets a built copy via `scripts/sync-drupal.ts`, never hand edits (D-15).
-5. **Only our code and NASA public-domain assets.** Every asset listed in `CREDITS.md`.
+5. **Only our code, NASA public-domain assets and the listed Wikimedia Commons stand-in photos** (CC BY / CC BY-SA, credited in the footer, Alan 2026-11-16). Every asset listed in `CREDITS.md`.
 6. **All content is HTML; the canvas is `aria-hidden`.**
 7. **GSAP 3.15.1 everywhere** (matches aisandbox2's annnimate). three.js is bundled ESM; never attach `annnimate/three`.
 8. **One journey per page, scoped to its root**; every instance has a working `destroy()` (plan D-20, Step 7).
@@ -67,7 +67,7 @@ tests/        bun tests
 |---|---|
 | Hard-coding copy in JS | Read it from the DOM |
 | Turning on Bootstrap smooth scroll | Leave `$enable-smooth-scroll: false`; it breaks ScrollTrigger |
-| Purple `#8B5CF6` or darker for text | Use `--gj-purple-light` |
+| Any violet or purple in the page design | The palette comes from the scene: `--gj-amber`, `--gj-sky`, `--gj-city-light` |
 | Trusting a screenshot of an offscreen tab for motion | Tick GSAP by hand, then scrub |
 | Waiting on `requestAnimationFrame` in a hidden Chrome window (the automation window is often covered): it never fires and the call times out like a frozen page | Check `document.hidden`; use `__gj.renderAt(t)` to render frames by hand |
 | Fighting the interactive Chrome tab when it freezes (hidden window, tab group collapses, extension frames) | `bun scripts/shots.ts out 1600 900 "hero=0" "london=[data-gj-city-id=london]"` drives its own headless Chrome over CDP |

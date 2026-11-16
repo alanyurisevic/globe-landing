@@ -1,14 +1,15 @@
 /* Single source for design tokens (DESIGN-MAP.md). The engine reads the
-   colour tokens from computed styles, so CSS and WebGL never drift. */
+   colour tokens from computed styles, so CSS and WebGL never drift.
+   The palette comes from the scene itself: dawn amber from the sunrise,
+   sky blue from the atmosphere rim, warm white from the city lights. */
 :root {
   --gj-space: #05060D;
   --gj-scrim-desktop: rgba(5, 6, 13, 0.72);
   --gj-scrim-mobile: rgba(5, 6, 13, 0.82);
   --gj-text: #FFFFFF;
   --gj-text-muted: #C9CCD6;
-  --gj-purple: #7C3AED;
-  --gj-purple-light: #A78BFA;
-  --gj-yellow: #FACC15;
+  --gj-amber: #F5B14C;
+  --gj-sky: #9CC8FF;
   --gj-ink: #0A0A12;
   --gj-error: #FCA5A5;
   --gj-card-fill: rgba(255, 255, 255, 0.06);
@@ -17,13 +18,16 @@
   --gj-city-light: #FFD9A0;
   --gj-sun: #FFF6D6;
   --gj-star: #E8ECFF;
-  --gj-arc-start: #7C3AED;
-  --gj-arc-end: #FACC15;
-  --gj-pin: #A78BFA;
+  --gj-arc-start: #7DB7FF;
+  --gj-arc-end: #F5B14C;
+  --gj-pin: #BFD8FF;
 
-  --gj-font-display: "Space Grotesk", system-ui, sans-serif;
-  --gj-font-body: "Inter", system-ui, sans-serif;
+  --gj-font-display: "Newsreader", Georgia, serif;
+  --gj-font-body: "Hanken Grotesk", system-ui, sans-serif;
   --gj-col: 520px;
   --gj-gutter: 24px;
+  --gj-wide: 1640px; /* content area on very wide screens; below ~1770 px the gutter wins */
 }
+/* Very wide screens: a wider text column so the copy reaches toward the globe. */
+@media (min-width: 1900px) { :root { --gj-col: 640px; } }
 @media (min-width: 992px) { :root { --gj-gutter: 64px; } }

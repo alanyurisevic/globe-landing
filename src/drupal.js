@@ -6,6 +6,7 @@
 import "./ui/journey.css";
 import { mountJourney } from "./engine/lifecycle.js";
 import { setupReveals } from "./ui/reveal.js";
+import { setupMorning } from "./ui/morning.js";
 import { setupScrollHint } from "./ui/scroll-hint.js";
 import { setupProgress } from "./ui/progress.js";
 
@@ -32,6 +33,7 @@ const EXPECTED_GSAP = "3.15.1";
         ScrollTrigger.config({ ignoreMobileResize: true });
         document.documentElement.classList.add("gj-page");
         setupReveals(gsap, { reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches });
+        setupMorning(root, root.querySelector(".gj-now"));
         setupScrollHint(root.querySelector(".gj-scroll-hint"));
         setupProgress(root);
         mounted.set(root, mountJourney(root, {

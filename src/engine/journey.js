@@ -27,7 +27,7 @@ function readColors() {
   const v = (name) => cs.getPropertyValue(`--gj-${name}`).trim();
   return {
     atmosphere: v("atmosphere"), cityLight: v("city-light"), sun: v("sun"), star: v("star"),
-    yellow: v("yellow"), space: v("space"), pin: v("pin"), arcStart: v("arc-start"), arcEnd: v("arc-end"),
+    amber: v("amber"), space: v("space"), pin: v("pin"), arcStart: v("arc-start"), arcEnd: v("arc-end"),
   };
 }
 
