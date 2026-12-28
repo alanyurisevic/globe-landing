@@ -18,6 +18,7 @@ Steps 0–8 built. The Drupal module `globe_journey` is installed in aisandbox2 
 
 ## Flagged (went with the default; review in a batch)
 
+- **Security headers added in `vercel.json`** (content security policy, no framing, nosniff, referrer and permissions policies). Loading anything from another site needs a CSP change there. The dev pages moved from `public/dev/` to `dev/`: same addresses under `bun run dev`, no longer in the build. 2026-12-28
 - **Clouds are procedural**, baked once into a texture at startup (NASA's cloud image is no longer hosted). High tier only. Alternative: no clouds. 2026-11-11
 - **Water mask derived from the GEBCO bathymetry image** (the old land/water mask isn't hosted any more). 2026-11-11
 - **Added a `landscape` layout variant** for phones turned sideways. 2026-11-11

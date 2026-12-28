@@ -9,7 +9,14 @@
   addEventListener("DOMContentLoaded", () => {
     for (const s of sizes) {
       const [w, h] = s.split("x").map(Number);
-      document.body.insertAdjacentHTML("beforeend", `<figure><figcaption>${s}</figcaption><iframe src="${src}" width="${w}" height="${h}"></iframe></figure>`);
+      // Built as elements, never as an HTML string: the values come from the address bar.
+      const url = new URL(src, location.href);
+      if (url.origin !== location.origin) continue;
+      const figure = document.createElement("figure"), caption = document.createElement("figcaption"), frame = document.createElement("iframe");
+      caption.textContent = s;
+      Object.assign(frame, { src: url.href, width: w, height: h });
+      figure.append(caption, frame);
+      document.body.append(figure);
     }
   });
 </script>
